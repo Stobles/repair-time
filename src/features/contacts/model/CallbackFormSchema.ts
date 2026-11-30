@@ -17,7 +17,7 @@ const callbackFormSchema = z.object({
   name: z.string().trim().min(1, "Укажите ваше имя.").max(120, "Имя должно быть не длиннее 120 символов."),
   phone: z.string().trim().min(1, "Укажите номер телефона.").max(64, "Проверьте номер телефона.")
     .pipe(z.string().refine(isPhoneNumber, "Введите корректный номер телефона.")),
-  property: z.string().regex(/^[a-z0-9_-]{1,64}$/, "Выберите тип объекта."),
+  property: z.string().regex(/^[a-z0-9_-]{1,64}$/, "Выберите тип объекта.").optional(),
   message: z.string().trim().min(1, "Введите сообщение или укажите площадь.")
     .max(2000, "Сообщение должно быть не длиннее 2000 символов."),
   consent: z.boolean().refine(Boolean, "Подтвердите согласие на обработку персональных данных."),

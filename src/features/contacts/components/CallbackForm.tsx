@@ -9,10 +9,9 @@ import { Textarea } from "@/shared/ui/Textarea";
 import { useCallbackSubmission } from "../hooks/useCallbackSubmission";
 import type { CallbackFormProps } from "../types/callbackForm";
 
-function CallbackForm({ propertyTypes, submitUrl }: CallbackFormProps) {
+function CallbackForm({ propertyTypes, submitUrl, available }: CallbackFormProps) {
   const id = useId();
-  const { control, register, errors, feedback, isSubmitting, onSubmit } = useCallbackSubmission({ propertyTypes, submitUrl });
-  const unavailable = propertyTypes.length === 0;
+  const { control, register, errors, feedback, isSubmitting, onSubmit } = useCallbackSubmission({ propertyTypes, submitUrl, available });
   const nameErrorId = `${id}-name-error`;
   const phoneErrorId = `${id}-phone-error`;
   const messageErrorId = `${id}-message-error`;
@@ -62,26 +61,27 @@ function CallbackForm({ propertyTypes, submitUrl }: CallbackFormProps) {
         </Field>
       </div>
 
-      <Controller
-        control={control}
-        name="property"
-        render={({ field, fieldState }) => (
-          <SelectField
-            id={`${id}-property`}
-            label="ТИП ОБЪЕКТА"
-            options={propertyTypes}
-            placeholder="Выберите тип объекта"
-            required
-            disabled={unavailable}
-            name={field.name}
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-            triggerRef={field.ref}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
+      {propertyTypes.length > 0 && (
+        <Controller
+          control={control}
+          name="property"
+          render={({ field, fieldState }) => (
+            <SelectField
+              id={`${id}-property`}
+              label="ТИП ОБЪЕКТА"
+              options={propertyTypes}
+              placeholder="Выберите тип объекта"
+              required
+              name={field.name}
+              value={field.value ?? ""}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              triggerRef={field.ref}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+      )}
 
       <Field data-invalid={Boolean(errors.message) || undefined}>
         <FieldLabel htmlFor={`${id}-message`}>
@@ -129,14 +129,14 @@ function CallbackForm({ propertyTypes, submitUrl }: CallbackFormProps) {
 
       <Button
         type="submit"
-        disabled={unavailable || isSubmitting}
+        disabled={!available || isSubmitting}
         leftIcon="send"
         rightIcon={false}
         className="h-auto min-h-ui-button-large w-full px-16px text-center whitespace-normal"
       >
         {isSubmitting ? "ОТПРАВЛЯЕМ ЗАЯВКУ…" : "ОБСУДИТЬ ПОХОЖИЙ ПРОЕКТ"}
       </Button>
-      {unavailable && (
+      {!available && (
         <p className="text-desktop-body-medium text-text-secondary">
           Отправка через сайт пока недоступна. Позвоните нам или напишите в Telegram.
         </p>

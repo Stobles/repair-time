@@ -2,16 +2,20 @@ import { randomBytes } from "node:crypto";
 import { appendFile, readFile } from "node:fs/promises";
 import { parseEnv } from "node:util";
 import {
-  authentication, createCollection, createDirectus, createField, createItem,
+  authentication, createCollection, createDirectus, createField, createItem, createItems,
   createPreset, createRelation, createUser, deleteField, readCollections,
-  readFieldsByCollection, readItems, readMe, readPresets, readRelationByCollection, readUsers, rest, staticToken,
+  readField, readFieldsByCollection, readItems, readMe, readPresets, readRelationByCollection, readUsers,
+  rest, staticToken, updateField, updateItem,
 } from "@directus/sdk";
+import { unspecifiedPropertyTypeId } from "../src/features/contacts/model/propertyTypes.ts";
 import { ensurePolicy, grantUserPolicy } from "./directusAccess.mjs";
 
 const group = "requests";
 const propertyTypes = "property_types";
 const callbackRequests = "callback_requests";
 const callbackFields = ["name", "phone", "property", "message"];
+const unspecifiedPropertyType = { name: "Не указано", is_active: false };
+const propertyDisplay = { display: "related-values", display_options: { template: "{{name}}" } };
 const seeds = [
   { id: "apartment", name: "Квартира или апартаменты", sort: 10 },
   { id: "house", name: "Загородный дом", sort: 20 },
@@ -47,6 +51,7 @@ const requestFields = [
   field("phone", "string", "Телефон", { max_length: 64 }),
   field("property", "string", "Тип объекта", { max_length: 64 }, {
     special: ["m2o"], interface: "select-dropdown-m2o", options: { template: "{{name}}" },
+    ...propertyDisplay,
   }),
   field("message", "text", "Сообщение", {}, { interface: "input-multiline" }),
 ];
@@ -69,7 +74,7 @@ async function setupSchema(admin, removeConsent) {
         collection, schema: {}, fields,
         meta: { group, translations: translations(label), ...meta },
       }));
-      return;
+      return true;
     }
     if (!existing.schema || existing.meta?.group !== group) {
       throw new Error(`${collection} exists outside the expected data group.`);
@@ -88,11 +93,15 @@ async function setupSchema(admin, removeConsent) {
         throw new Error(`Incompatible field ${collection}.${expected.field}.`);
       }
     }
+    return false;
   }
 
-  await ensureCollection(propertyTypes, "Типы объектов", propertyTypeFields, {
+  const createdPropertyTypes = await ensureCollection(propertyTypes, "Типы объектов", propertyTypeFields, {
     icon: "category", display_template: "{{name}}", sort_field: "sort",
   });
+  if (createdPropertyTypes) {
+    await admin.request(createItems(propertyTypes, seeds.map((seed) => ({ ...seed, is_active: true }))));
+  }
   await ensureCollection(callbackRequests, "Заявки с сайта", requestFields, {
     icon: "inbox", display_template: "{{name}} · {{property.name}}",
   });
@@ -115,11 +124,21 @@ async function setupSchema(admin, removeConsent) {
     throw new Error("Incompatible relation callback_requests.property.");
   }
 
-  const existing = await admin.request(readItems(propertyTypes, { fields: ["id"], limit: -1 }));
-  for (const seed of seeds) {
-    if (!existing.some(({ id }) => id === seed.id)) {
-      await admin.request(createItem(propertyTypes, { ...seed, is_active: true }));
-    }
+  const { meta: propertyMeta } = await admin.request(readField(callbackRequests, "property"));
+  if (propertyMeta?.display !== propertyDisplay.display ||
+      propertyMeta.display_options?.template !== propertyDisplay.display_options.template) {
+    await admin.request(updateField(callbackRequests, "property", { meta: propertyDisplay }));
+  }
+
+  const [unspecified] = await admin.request(readItems(propertyTypes, {
+    fields: ["name", "is_active"],
+    filter: { id: { _eq: unspecifiedPropertyTypeId } },
+    limit: 1,
+  }));
+  if (!unspecified) {
+    await admin.request(createItem(propertyTypes, { id: unspecifiedPropertyTypeId, ...unspecifiedPropertyType }));
+  } else if (unspecified.is_active || unspecified.name !== unspecifiedPropertyType.name) {
+    await admin.request(updateItem(propertyTypes, unspecifiedPropertyTypeId, unspecifiedPropertyType));
   }
 
   const presets = await admin.request(readPresets({ filter: {

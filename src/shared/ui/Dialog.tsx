@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { cn } from "@/shared/lib/utils/cn";
 
 function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
@@ -124,6 +124,28 @@ function DialogDescription({
   );
 }
 
+interface DialogWithTriggerProps {
+  children: ReactElement;
+  title: string;
+  description: string;
+  content: ReactNode;
+}
+
+function DialogWithTrigger({ children, title, description, content }: DialogWithTriggerProps) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        {content}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export {
   Dialog,
   DialogClose,
@@ -134,4 +156,5 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  DialogWithTrigger,
 };

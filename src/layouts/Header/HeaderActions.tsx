@@ -1,17 +1,16 @@
 import { ChevronRight, Menu, X } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useRef } from "react";
-import type { CallbackFormProps } from "@/features/contacts";
+import { CallbackDialog, type CallbackDialogData } from "@/features/contacts";
 import { Button } from "@/shared/ui/Button";
-import { EstimateButton } from "./EstimateButton";
 
 interface HeaderLink {
   id: string;
   label: string;
 }
 
-interface HeaderMenuProps {
-  callbackForm: CallbackFormProps;
+interface HeaderActionsProps {
+  form: CallbackDialogData["form"];
   links: readonly HeaderLink[];
   phone: string;
   phoneHref: string;
@@ -20,18 +19,19 @@ interface HeaderMenuProps {
   license: string;
 }
 
-function HeaderMenu({
-  callbackForm,
+function HeaderActions({
+  form,
   links,
   phone,
   phoneHref,
   telegramUrl,
   schedule,
   license,
-}: HeaderMenuProps) {
+}: HeaderActionsProps) {
   const firstLink = useRef<HTMLAnchorElement>(null);
+  const contact = { phone, phoneHref, telegramUrl };
 
-  return (
+  const menu = (
     <Popover.Root>
       <Popover.Trigger
         aria-label="Меню"
@@ -82,14 +82,11 @@ function HeaderMenu({
               </nav>
             )}
             <div className="grid gap-16px pt-32px pb-24px">
-              <EstimateButton
-                label="Рассчитать стоимость"
-                size="medium"
-                leftIcon={false}
-                rightIcon
-                contact={{ phone, phoneHref, telegramUrl, callbackForm }}
-                className="min-h-48px w-full"
-              />
+              <CallbackDialog contact={contact} form={form}>
+                <Button size="medium" rightIcon className="min-h-48px w-full">
+                  Рассчитать стоимость
+                </Button>
+              </CallbackDialog>
               <div className="grid justify-items-center gap-4px">
                 <a
                   href={phoneHref}
@@ -121,6 +118,21 @@ function HeaderMenu({
       </Popover.Portal>
     </Popover.Root>
   );
+
+  return (
+    <>
+      <CallbackDialog contact={contact} form={form}>
+        <Button
+          size="small"
+          leftIcon="calculator"
+          className="hidden sm:inline-flex sm:max-xl:min-h-9 sm:max-xl:rounded-md sm:max-xl:px-[14px] sm:max-xl:text-button-medium sm:max-xl:leading-4"
+        >
+          ОБРАТНЫЙ ЗВОНОК
+        </Button>
+      </CallbackDialog>
+      {menu}
+    </>
+  );
 }
 
-export { HeaderMenu, type HeaderLink };
+export { HeaderActions, type HeaderLink };

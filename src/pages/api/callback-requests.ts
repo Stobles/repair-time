@@ -1,6 +1,5 @@
 import type { APIRoute } from "astro";
-import { callbackFormSchema, createCallbackRequest } from "@/features/contacts/server";
-import type { CallbackResult } from "@/features/contacts/types/callbackForm";
+import { callbackFormSchema, createCallbackRequest, type CallbackResult } from "@/features/contacts/server";
 
 export const prerender = false;
 
@@ -61,7 +60,7 @@ export const POST: APIRoute = async ({ request }) => {
   const parsed = callbackFormSchema.safeParse({
     name: form.get("name"),
     phone: form.get("phone"),
-    property: form.get("property"),
+    property: form.get("property") || undefined,
     message: form.get("message"),
     consent: consent === "true" || consent === "on",
   });
@@ -71,7 +70,10 @@ export const POST: APIRoute = async ({ request }) => {
     const result = await createCallbackRequest(parsed.data);
     if (result === "created") return respond({ ok: true }, 201, "Заявка отправлена.");
     if (result === "property_unavailable") {
-      return respond({ ok: false, code: result }, 422, "Этот тип объекта больше недоступен. Выберите другой.");
+      const message = parsed.data.property
+        ? "Этот тип объекта больше недоступен. Выберите другой."
+        : "Обновите страницу и выберите тип объекта.";
+      return respond({ ok: false, code: result }, 422, message);
     }
   } catch {
     console.error("Directus callback request failed.");

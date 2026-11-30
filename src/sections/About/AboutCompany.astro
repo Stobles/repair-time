@@ -1,8 +1,13 @@
 ---
 import { BadgeCheck, CircleCheck, Hammer, ShieldCheck, Users, Video } from "lucide-astro";
 import engineerDesktop from "@/assets/AboutCompany/EngineerDesktop.jpg";
+import { getCompanyDetails } from "@/features/company-details/server";
+import { getCallbackFormProps } from "@/features/contacts/server";
 import Container from "@/shared/components/Container.astro";
-import { Button } from "@/shared/ui/Button";
+import { DiscussWithEngineerButton } from "./DiscussWithEngineerButton";
+
+const { phone, phoneHref, telegramUrl } = await getCompanyDetails(Astro.locals);
+const form = await getCallbackFormProps(Astro.locals);
 
 const competencies = [
   {
@@ -115,9 +120,7 @@ const competencies = [
         </ul>
 
         <div class="hidden l:flex l:h-[41px] l:items-center">
-          <Button href="#contacts" variant="primary" size="medium" rightIcon="arrow-right" className="[&_svg]:scale-150">
-            ОБСУДИТЬ ЗАДАЧУ С ИНЖЕНЕРОМ
-          </Button>
+          <DiscussWithEngineerButton client:load contact={{ phone, phoneHref, telegramUrl }} {form} />
         </div>
       </div>
     </div>

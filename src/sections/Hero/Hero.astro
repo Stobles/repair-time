@@ -1,9 +1,14 @@
 ---
+import { getCompanyDetails } from "@/features/company-details/server";
+import { getCallbackFormProps } from "@/features/contacts/server";
 import { HeroSlider } from "@/features/hero-slider";
 import { getHeroSlides } from "@/features/hero-slider/api/getHeroSlides";
 import Container from "@/shared/components/Container.astro";
+import { RequestCallButton } from "./RequestCallButton";
 
 const slides = await getHeroSlides();
+const { phone, phoneHref, telegramUrl } = await getCompanyDetails(Astro.locals);
+const form = await getCallbackFormProps(Astro.locals);
 ---
 
 {slides.length > 0 && (
@@ -12,7 +17,9 @@ const slides = await getHeroSlides();
     class="bg-background-subtle pt-5 pb-32px max-sm:inset-ring-1 max-sm:inset-ring-border-default sm:pt-24px sm:max-l:border-b sm:max-l:border-border-default sm:max-l:pb-24px l:pb-48px"
   >
     <Container>
-      <HeroSlider {slides} />
+      <HeroSlider {slides}>
+        <RequestCallButton client:load slot="action" contact={{ phone, phoneHref, telegramUrl }} {form} />
+      </HeroSlider>
     </Container>
   </section>
 )}

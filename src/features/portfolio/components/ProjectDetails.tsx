@@ -1,14 +1,16 @@
-import { Button } from "@/shared/ui/Button";
+import type { ReactNode } from "react";
 import type { PortfolioProject } from "../model/PortfolioProjects";
 
 interface ProjectDetailsProps {
   project: PortfolioProject;
   titleId: string;
+  children?: ReactNode;
 }
 
 export function ProjectDetails({
   project,
   titleId,
+  children,
 }: ProjectDetailsProps) {
   const { badge, specifications } = project;
 
@@ -61,15 +63,11 @@ export function ProjectDetails({
         </dl>
       )}
 
-      <div className="mt-auto grid gap-12px l:border-t l:border-background-inactive l:pt-16px">
-        <Button
-          href="#contacts"
-          leftIcon="phone"
-          className="h-auto min-h-12 w-full px-12px py-12px text-center whitespace-normal l:min-h-ui-button-large"
-        >
-          ОБСУДИТЬ ПОХОЖИЙ ПРОЕКТ
-        </Button>
-      </div>
+      {children && (
+        <div className="mt-auto grid gap-12px l:border-t l:border-background-inactive l:pt-16px">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

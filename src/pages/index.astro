@@ -12,21 +12,14 @@ import Faq from "@/sections/Faq/Faq.astro";
 import Hero from "@/sections/Hero/Hero.astro";
 import Portfolio from "@/sections/Portfolio/Portfolio.astro";
 import Pricing from "@/sections/Pricing/Pricing.astro";
-import { getPropertyTypes } from "@/features/contacts/server";
 import { getCompanyDetails } from "@/features/company-details/server";
 import { getSectionVisibility } from "@/features/section-visibility/server";
 import sectionLabels, { type ToggleableSectionKey } from "@/shared/lib/directus/sectionLabels";
-import { baseHref } from "@/shared/lib/BasePath";
 
 const enabledSections = new Set(await getSectionVisibility());
-const propertyTypes = await getPropertyTypes();
-const callbackForm = {
-  propertyTypes,
-  submitUrl: `${baseHref}api/callback-requests`,
-};
 const companyName = "Время ремонта";
 const companyCity = "г. Донецк";
-const { phone, phoneHref, email, emailHref, whatsappUrl, telegramUrl, requisites } = await getCompanyDetails();
+const { phone, phoneHref, email, emailHref, whatsappUrl, telegramUrl, requisites } = await getCompanyDetails(Astro.locals);
 const navIds = ["portfolio", "about", "reviews", "faq", "contacts"] as const;
 const visibleNavIds = navIds.filter((id) => id === "contacts" || enabledSections.has(id));
 const navLabel = (id: (typeof navIds)[number]) => (sectionLabels[id]);
@@ -102,7 +95,6 @@ const visibleSections = sectionOrder.filter((key) => enabledSections.has(key)).m
 
 <Layout title={companyName} lang="ru">
   <Header
-    {callbackForm}
     {companyName}
     {phone}
     {phoneHref}
@@ -116,7 +108,6 @@ const visibleSections = sectionOrder.filter((key) => enabledSections.has(key)).m
     <h1 id="hero-title" class="sr-only">Капитальный ремонт офисов и квартир</h1>
     {visibleSections.map(({ Component, props }) => <Component {...props} />)}
     <Contacts
-      {callbackForm}
       {phone}
       {phoneHref}
       {email}
