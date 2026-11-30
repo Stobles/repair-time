@@ -2,7 +2,7 @@ import { readItems } from "@directus/sdk";
 import { directus } from "@/shared/lib/directus/Directus";
 import { getDirectusAssetUrl } from "@/shared/lib/utils/getDirectusAssetUrl";
 import { heroSlides } from "../model/localHeroSlides";
-import type { HeroSlide, HeroSlideFields } from "../types/heroSlide";
+import type { HeroImage, HeroSlide, HeroSlideFields } from "../types/heroSlide";
 
 export async function getHeroSlides(): Promise<readonly HeroSlide[]> {
   if (!directus) return heroSlides;
@@ -15,7 +15,11 @@ export async function getHeroSlides(): Promise<readonly HeroSlide[]> {
           "title",
           "description",
           "image_alt",
-          { image: ["id", "width", "height"], mobile_image: ["id"] },
+          "image_fit",
+          "image_position",
+          "mobile_image_fit",
+          "mobile_image_position",
+          { image: ["id", "width", "height"], mobile_image: ["id", "width", "height"] },
         ],
         filter: { status: { _eq: "published" } },
         sort: ["sort", "id"],
@@ -38,19 +42,28 @@ function mapHeroSlides(
   slides: readonly HeroSlideFields[],
   directusUrl: URL,
 ): HeroSlide[] {
+  function mapImage({ id, width, height }: HeroSlideFields["image"]): HeroImage {
+    return {
+      src: getDirectusAssetUrl(directusUrl, id),
+      width: width ?? undefined,
+      height: height ?? undefined,
+    };
+  }
+
   return slides.map(
-    ({ badge, title, description, image, mobile_image, image_alt }) => ({
+    ({
+      badge, title, description, image, mobile_image, image_alt,
+      image_fit, image_position, mobile_image_fit, mobile_image_position,
+    }) => ({
       badge: badge?.trim(),
       title,
       description,
-      image: {
-        src: getDirectusAssetUrl(directusUrl, image.id),
-        width: image.width ?? undefined,
-        height: image.height ?? undefined,
-      },
-      mobileImageSrc: mobile_image
-        ? getDirectusAssetUrl(directusUrl, mobile_image.id)
-        : undefined,
+      image: mapImage(image),
+      mobileImage: mobile_image ? mapImage(mobile_image) : undefined,
+      imageFit: image_fit ?? undefined,
+      imagePosition: image_position ?? undefined,
+      mobileImageFit: mobile_image_fit ?? undefined,
+      mobileImagePosition: mobile_image_position ?? undefined,
       alt: image_alt,
     }),
   );
