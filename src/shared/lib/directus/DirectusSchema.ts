@@ -1,14 +1,14 @@
 import type { ImageFit, ImagePosition } from "../utils/getResponsiveImageClasses";
 import type { ToggleableSectionKey } from "./sectionLabels";
 
-type AdvantageSlot = 1 | 2 | 3 | 4;
+type CardSlot = 1 | 2 | 3 | 4;
 type DirectusAdvantages = {
   id: string;
   eyebrow: string;
   title: string;
   description: string;
-} & Record<`card_${AdvantageSlot}_${"title" | "description" | "caption"}`, string>
-  & Record<`card_${AdvantageSlot}_icon`, string | null>;
+} & Record<`card_${CardSlot}_${"title" | "description" | "caption"}`, string>
+  & Record<`card_${CardSlot}_icon`, string | null>;
 
 interface DirectusFile {
   id: string;
@@ -28,6 +28,23 @@ interface DirectusCompanyDetails {
   inn: string | null;
   ogrnip: string | null;
 }
+
+type DirectusAboutSection = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  engineer_photo: string | DirectusFile | null;
+  engineer_photo_alt: string | null;
+  engineer_name: string;
+  engineer_role: string;
+  engineer_credentials: string;
+  warranty_title: string;
+  warranty_description: string;
+  quote_main: string;
+  quote_continuation: string;
+  cta_label: string;
+} & Record<`card_${CardSlot}_${"title" | "description"}`, string>;
 
 interface DirectusHeroSlide {
   id: string;
@@ -109,6 +126,7 @@ interface DirectusPortfolioProject {
 }
 
 export interface DirectusSchema {
+  about_section: DirectusAboutSection;
   company_details: DirectusCompanyDetails;
   advantages_section: DirectusAdvantages;
   section_visibility: Record<ToggleableSectionKey, boolean> & { id: string };
