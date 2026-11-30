@@ -46,6 +46,26 @@ type DirectusAboutSection = {
   cta_label: string;
 } & Record<`card_${CardSlot}_${"title" | "description"}`, string>;
 
+interface DirectusWorkProcessSection {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  oversight_text: string;
+  step_items: string[] | DirectusWorkProcessStep[];
+}
+
+interface DirectusWorkProcessStep {
+  id: string;
+  section_id: string | DirectusWorkProcessSection;
+  sort: number | null;
+  title: string;
+  description: string;
+  icon_image: string | DirectusFile | null;
+  note: string | null;
+  success: boolean;
+}
+
 interface DirectusHeroSlide {
   id: string;
   badge: string | null;
@@ -127,6 +147,8 @@ interface DirectusPortfolioProject {
 
 export interface DirectusSchema {
   about_section: DirectusAboutSection;
+  work_process_section: DirectusWorkProcessSection;
+  work_process_steps: DirectusWorkProcessStep[];
   company_details: DirectusCompanyDetails;
   advantages_section: DirectusAdvantages;
   section_visibility: Record<ToggleableSectionKey, boolean> & { id: string };
