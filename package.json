@@ -18,6 +18,7 @@
     "directus:setup:section-visibility": "node scripts/setupSectionVisibility.mjs",
     "directus:setup:advantages": "node scripts/setupAdvantages.mjs",
     "directus:setup:company-details": "node scripts/setupCompanyDetails.mjs",
+    "directus:setup:about": "node scripts/setupAboutCompany.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
