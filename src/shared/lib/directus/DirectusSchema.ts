@@ -1,3 +1,4 @@
+import type { ImageFit, ImagePosition } from "../utils/getResponsiveImageClasses";
 import type { ToggleableSectionKey } from "./sectionLabels";
 
 type AdvantageSlot = 1 | 2 | 3 | 4;
@@ -36,6 +37,10 @@ interface DirectusHeroSlide {
   image: string | DirectusFile;
   mobile_image: string | DirectusFile | null;
   image_alt: string;
+  image_fit: ImageFit | null;
+  image_position: ImagePosition | null;
+  mobile_image_fit: ImageFit | null;
+  mobile_image_position: ImagePosition | null;
   status: "draft" | "published" | "archived";
   sort: number | null;
 }

@@ -12,7 +12,7 @@ export const heroSlides: readonly HeroSlide[] = [
     title: "Скидка 15% на капитальный ремонт офисов и квартир",
     description,
     image: office,
-    mobileImageSrc: livingRoom.src,
+    mobileImage: livingRoom,
     alt: "Пример капитального ремонта с панорамными окнами",
   },
   {
