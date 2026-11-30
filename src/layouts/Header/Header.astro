@@ -1,14 +1,12 @@
 ---
 import { BadgeCheck, Clock3, MessageSquareText, Phone } from "lucide-react";
-import type { CallbackFormProps } from "@/features/contacts";
+import { getCallbackFormProps } from "@/features/contacts/server";
 import Container from "@/shared/components/Container.astro";
 import { baseHref } from "@/shared/lib/BasePath";
 import Logo from "@/shared/ui/Logo.astro";
-import { EstimateButton } from "./EstimateButton";
-import { HeaderMenu, type HeaderLink } from "./HeaderMenu";
+import { HeaderActions, type HeaderLink } from "./HeaderActions";
 
 interface Props {
-  callbackForm: CallbackFormProps;
   companyName: string;
   phone: string;
   phoneHref: string;
@@ -18,7 +16,8 @@ interface Props {
   links: readonly HeaderLink[];
 }
 
-const { callbackForm, companyName, phone, phoneHref, telegramUrl, schedule, license, links } = Astro.props;
+const { companyName, phone, phoneHref, telegramUrl, schedule, license, links } = Astro.props;
+const form = await getCallbackFormProps(Astro.locals);
 ---
 
 <header class="border-b border-border-default bg-background-base/95 shadow-xs backdrop-blur-md">
@@ -65,13 +64,7 @@ const { callbackForm, companyName, phone, phoneHref, telegramUrl, schedule, lice
         <Phone aria-hidden="true" className="size-[18px] text-text-accent sm:hidden" />
         <span class="hidden text-tablet-title-medium l:inline l:text-desktop-title-medium">{phone}</span>
       </a>
-      <EstimateButton
-        client:load
-        label="ОБРАТНЫЙ ЗВОНОК"
-        contact={{ phone, phoneHref, telegramUrl, callbackForm }}
-        className="hidden sm:inline-flex sm:max-xl:min-h-9 sm:max-xl:rounded-md sm:max-xl:px-[14px] sm:max-xl:text-button-medium sm:max-xl:leading-4"
-      />
-      <HeaderMenu client:load {callbackForm} {links} {phone} {phoneHref} {telegramUrl} {schedule} {license} />
+      <HeaderActions client:load {form} {links} {phone} {phoneHref} {telegramUrl} {schedule} {license} />
     </div>
   </Container>
 </header>

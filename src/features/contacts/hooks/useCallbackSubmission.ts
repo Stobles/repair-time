@@ -6,7 +6,7 @@ import type { CallbackFormProps, CallbackResult } from "../types/callbackForm";
 
 const failedMessage = "Не удалось отправить заявку. Попробуйте ещё раз или свяжитесь с нами напрямую.";
 
-export function useCallbackSubmission({ propertyTypes, submitUrl }: CallbackFormProps) {
+export function useCallbackSubmission({ propertyTypes, submitUrl, available }: CallbackFormProps) {
   const pending = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ message: string; error: boolean }>();
@@ -15,23 +15,27 @@ export function useCallbackSubmission({ propertyTypes, submitUrl }: CallbackForm
     defaultValues: {
       name: "",
       phone: "",
-      property: propertyTypes[0]?.value ?? "",
+      property: propertyTypes[0]?.value,
       message: "",
       consent: false,
     },
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    if (pending.current || propertyTypes.length === 0) return;
+    if (!available || pending.current) return;
 
     pending.current = true;
     setIsSubmitting(true);
     setFeedback(undefined);
     try {
+      const { property, consent, ...fields } = values;
+      const body = new URLSearchParams({ ...fields, consent: String(consent) });
+      if (property) body.set("property", property);
+
       const response = await fetch(submitUrl, {
         method: "POST",
         headers: { Accept: "application/json" },
-        body: new URLSearchParams({ ...values, consent: String(values.consent) }),
+        body,
       });
       const result: CallbackResult = await response.json();
       if (response.ok && result.ok) {
@@ -41,8 +45,12 @@ export function useCallbackSubmission({ propertyTypes, submitUrl }: CallbackForm
       }
 
       if (!result.ok && result.code === "property_unavailable") {
-        setError("property", { type: "server", message: "Этот тип объекта больше недоступен. Выберите другой." });
-        setFocus("property");
+        if (propertyTypes.length > 0) {
+          setError("property", { type: "server", message: "Этот тип объекта больше недоступен. Выберите другой." });
+          setFocus("property");
+        } else {
+          setFeedback({ message: "Обновите страницу и выберите тип объекта.", error: true });
+        }
         return;
       }
       setFeedback({ message: failedMessage, error: true });

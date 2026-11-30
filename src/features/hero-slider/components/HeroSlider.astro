@@ -50,7 +50,9 @@ const controls = [
 
   <div class="swiper-wrapper flex transition-transform">
     {slides.map((slide, index) => (
-      <HeroSlide {slide} initial={index === 0} />
+      <HeroSlide {slide} initial={index === 0}>
+        <slot name="action" slot="action" />
+      </HeroSlide>
     ))}
   </div>
 </div>

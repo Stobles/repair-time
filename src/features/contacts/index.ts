@@ -1,2 +1,2 @@
-export { CallbackForm } from "./components/CallbackForm";
-export type { CallbackFormProps } from "./types/callbackForm";
+export { CallbackDialog } from "./components/CallbackDialog";
+export type { CallbackDialogData } from "./types/callbackForm";

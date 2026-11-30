@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { PortfolioProject } from "../model/PortfolioProjects";
 import { ProjectDetails } from "./ProjectDetails";
 import { ProjectGallery } from "./ProjectGallery";
@@ -6,9 +6,10 @@ import { ProjectPreviews } from "./ProjectPreviews";
 
 interface ProjectShowcaseProps {
   projects: readonly PortfolioProject[];
+  action?: ReactNode;
 }
 
-export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
+export function ProjectShowcase({ projects, action }: ProjectShowcaseProps) {
   const [selectedId, setSelectedId] = useState(projects[0]?.id);
   const showcaseId = useId();
   const titleId = useId();
@@ -31,10 +32,9 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
         className="grid overflow-hidden rounded-xl border border-border-default bg-background-base shadow-sm l:grid-cols-12 l:shadow-xl"
       >
         <ProjectGallery key={project.id} project={project} />
-        <ProjectDetails
-          project={project}
-          titleId={titleId}
-        />
+        <ProjectDetails project={project} titleId={titleId}>
+          {action}
+        </ProjectDetails>
       </article>
     </div>
   );

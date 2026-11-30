@@ -28,7 +28,15 @@ function normalizePhone(phone: string) {
   return phone.replace(/[^+\d]/g, "");
 }
 
-export async function getCompanyDetails() {
+const companyDetails = new WeakMap<App.Locals, ReturnType<typeof loadCompanyDetails>>();
+
+export function getCompanyDetails(locals: App.Locals) {
+  const details = companyDetails.get(locals) ?? loadCompanyDetails();
+  companyDetails.set(locals, details);
+  return details;
+}
+
+async function loadCompanyDetails() {
   const content = directus
     ? await directus.request(readSingleton("company_details", {
       fields: ["id", "phone", "email", "telegram_phone", "whatsapp_phone", "proprietor_name", "inn", "ogrnip"],
