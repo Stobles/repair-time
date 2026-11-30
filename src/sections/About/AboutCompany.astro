@@ -1,46 +1,38 @@
 ---
 import { BadgeCheck, CircleCheck, Hammer, ShieldCheck, Users, Video } from "lucide-astro";
-import engineerDesktop from "@/assets/AboutCompany/EngineerDesktop.jpg";
+import { getAboutCompany } from "@/features/about-company/server";
+import { getCompanyDetails } from "@/features/company-details/server";
+import { getCallbackFormProps } from "@/features/contacts/server";
 import Container from "@/shared/components/Container.astro";
-import { Button } from "@/shared/ui/Button";
+import { DiscussWithEngineerButton } from "./DiscussWithEngineerButton";
 
-interface Props {
-  contactHref: string;
-}
-
-const { contactHref } = Astro.props;
+const { phone, phoneHref, telegramUrl } = await getCompanyDetails(Astro.locals);
+const form = await getCallbackFormProps(Astro.locals);
+const { eyebrow, title, description, engineer, warranty, quote, cards, ctaLabel } = await getAboutCompany();
 
 const competencies = [
   {
     icon: CircleCheck,
     mobileIcon: BadgeCheck,
     iconSize: "w-[16.5px] l:w-[18.333px]",
-    title: "Собственный ОТК",
-    description: "3-уровневый технический контроль скрытых работ",
     descriptionWidth: "l:max-w-[214px]",
   },
   {
     icon: Hammer,
     iconSize: "w-[15px] l:w-[18.288px]",
-    title: "Оборудование Hilti & Festool",
-    description: "Лазерное нивелирование с точностью до 0.5 мм",
     descriptionWidth: "l:max-w-[247px]",
   },
   {
     icon: Users,
     iconSize: "w-[18px] [&>svg]:scale-y-[0.65] l:w-5.5 l:[&>svg]:origin-top",
-    title: "65+ мастеров в штате",
-    description: "Славянские бригады, граждане РФ со стажем",
     descriptionWidth: "l:max-w-[227px]",
   },
   {
     icon: Video,
     iconSize: "w-[15px] [&>svg]:scale-115 l:w-[18.333px] l:[&>svg]:origin-top",
-    title: "Видеоотчеты в WhatsApp",
-    description: "Персональный менеджер на связи ежедневно",
     descriptionWidth: "l:max-w-[207px]",
   },
-];
+].map((appearance, index) => ({ ...appearance, ...cards[index] }));
 ---
 
 <section id="about" aria-labelledby="about-title" class="border-border-default bg-background-subtle py-32px text-text-primary max-sm:inset-ring-1 max-sm:inset-ring-border-default sm:max-l:border-b sm:max-l:py-24px l:border-t l:py-20">
@@ -48,10 +40,10 @@ const competencies = [
     <header class="grid gap-ui-gutter sm:max-l:gap-8px l:col-span-7 l:col-start-6 l:row-start-1 l:gap-24px">
       <p class="flex items-center gap-8px text-text-accent max-l:text-tablet-title-extra-small l:text-desktop-title-extra-small">
         <span class="hidden size-8px shrink-0 rounded-full bg-background-accent sm:block" aria-hidden="true"></span>
-        О КОМПАНИИ «ВРЕМЯ РЕМОНТА»
+        {eyebrow}
       </p>
       <h2 id="about-title" class="text-mobile-h2 sm:max-l:max-w-[620px] sm:max-l:text-tablet-h2 sm:max-l:text-balance l:text-desktop-h2">
-        12 лет безупречной репутации на строительном рынке
+        {title}
       </h2>
     </header>
 
@@ -59,21 +51,21 @@ const competencies = [
       <div class="relative l:col-span-5 l:col-start-1 l:row-span-2 l:row-start-1 l:self-center">
         <figure class="flex min-w-0 items-center gap-12px sm:max-l:gap-16px sm:max-l:rounded-xl sm:max-l:border sm:max-l:border-border-default sm:max-l:bg-background-base sm:max-l:px-16px sm:max-l:py-12px sm:max-l:drop-shadow-xs l:relative l:block l:overflow-hidden l:rounded-xl l:border l:border-background-base l:shadow-ui-dialog">
           <img
-            src={engineerDesktop.src}
-            alt=""
-            width={engineerDesktop.width}
-            height={engineerDesktop.height}
+            src={engineer.photo.src}
+            alt={engineer.photo.alt}
+            width={engineer.photo.width}
+            height={engineer.photo.height}
             loading="lazy"
             decoding="async"
             class="block size-20 shrink-0 rounded-md object-cover sm:max-l:h-36 sm:max-l:w-28 sm:max-l:rounded-lg sm:max-l:border sm:max-l:border-stone-300 sm:max-l:object-[65%_center] l:aspect-square l:h-auto l:w-full l:rounded-none"
           />
           <div class="pointer-events-none absolute inset-0 hidden bg-linear-to-t/srgb from-[#020617]/80 via-[#020617]/0 via-50% to-[#020617]/0 l:block" aria-hidden="true"></div>
           <figcaption class="min-w-0 sm:max-l:pt-[7.5px] l:absolute l:inset-x-24px l:bottom-24px l:rounded-lg l:border l:border-background-base/40 l:bg-background-base/95 l:p-16px l:pb-[16.5px] l:shadow-lg l:backdrop-blur-md">
-            <p class="max-sm:text-mobile-title-large sm:text-desktop-title-medium">Михаил Воронов</p>
-            <p class="text-tablet-title-small text-text-accent l:-mt-px l:text-desktop-body-small-bold">Главный инженер проектов, стаж 18 лет</p>
+            <p class="max-sm:text-mobile-title-large sm:text-desktop-title-medium">{engineer.name}</p>
+            <p class="text-tablet-title-small text-text-accent l:-mt-px l:text-desktop-body-small-bold">{engineer.role}</p>
             <p class="mt-4px flex items-center gap-8px text-tablet-body-small text-text-tertiary max-sm:text-text-secondary sm:max-l:mt-8px l:mt-0.5 l:text-desktop-caption-medium">
               <BadgeCheck class="hidden size-[12.5px] shrink-0 text-text-success l:block" aria-hidden="true" />
-              Член ассоциации строителей, допуск СРО № Г-0419
+              {engineer.credentials}
             </p>
           </figcaption>
         </figure>
@@ -82,21 +74,20 @@ const competencies = [
             <ShieldCheck class="size-[22px]" aria-hidden="true" />
           </span>
           <div>
-            <p class="text-desktop-title-small">Официальная гарантия</p>
-            <p class="-mt-px text-desktop-body-extra-small text-text-tertiary">5 лет по договору с юрлицом</p>
+            <p class="text-desktop-title-small">{warranty.title}</p>
+            <p class="-mt-px text-desktop-body-extra-small text-text-tertiary">{warranty.description}</p>
           </div>
         </div>
       </div>
 
       <div class="grid min-w-0 gap-12px max-sm:text-[#131b2e] sm:max-l:gap-8px l:col-span-7 l:col-start-6 l:row-start-2 l:gap-24px">
         <p class="hidden text-desktop-body-regular text-text-secondary l:block">
-          Строительная компания «ВРЕМЯ РЕМОНТА» основана в 2012 году группой дипломированных инженеров. Мы сознательно отказались от посредничества и субподрядчиков: каждый этап — от демонтажа и проектирования до ювелирной чистовой отделки — выполняют постоянные штатные бригады с гражданством РФ и опытом от 7 лет.
+          {description}
         </p>
 
         <blockquote class="rounded-sm bg-background-subtle p-12px text-tablet-title-small sm:rounded-lg sm:border-l-4 sm:border-border-accent sm:bg-background-base sm:drop-shadow-xs sm:max-l:pb-[12.565px] l:pt-[19.185px] l:pr-5 l:pb-[20.565px] l:pl-5 l:text-desktop-title-small">
           <p class="max-sm:max-w-[252px]">
-            «Мы берем на себя полную юридическую и финансовую ответственность за объект
-            <br class="hidden sm:max-l:block xl:block" />— от первой черновой стяжки до клининга и вручения ключей».
+            «{quote.main}<br class="hidden sm:max-l:block xl:block" />{" — "}{quote.continuation}».
           </p>
         </blockquote>
 
@@ -121,9 +112,7 @@ const competencies = [
         </ul>
 
         <div class="hidden l:flex l:h-[41px] l:items-center">
-          <Button href={contactHref} variant="primary" size="medium" rightIcon="arrow-right" className="[&_svg]:scale-150">
-            ОБСУДИТЬ ЗАДАЧУ С ИНЖЕНЕРОМ
-          </Button>
+          <DiscussWithEngineerButton client:load label={ctaLabel} contact={{ phone, phoneHref, telegramUrl }} {form} />
         </div>
       </div>
     </div>

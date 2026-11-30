@@ -55,16 +55,9 @@ Enabled Primary labels use background/base and their icons use text/inverse (bot
 ```astro
 ---
 import { Button } from "@/shared/ui/Button";
-import { Field, FieldLabel } from "@/shared/ui/Field";
-import { Input } from "@/shared/ui/Input";
-import { SelectField } from "@/shared/ui/SelectField";
 import { Tabs } from "@/shared/ui/Tabs";
-import { EstimateButton } from "@/layouts/Header/EstimateButton";
+import { CallbackForm } from "@/features/contacts/server";
 
-const options = [
-  { value: "flat", label: "Квартира или апартаменты" },
-  { value: "other", label: "Другое" },
-];
 const categories = [
   { value: "all", label: "Все проекты", panel: "panelAll" },
   { value: "flats", label: "Квартиры", panel: "panelFlats" },
@@ -75,13 +68,7 @@ const categories = [
   Смотреть проекты
 </Button>
 
-<EstimateButton client:load label="Вызвать инженера" title="Заявка на замер">
-  <Field>
-    <FieldLabel htmlFor="phone">Телефон</FieldLabel>
-    <Input id="phone" name="phone" type="tel" autoComplete="tel" required />
-  </Field>
-  <SelectField client:load id="property" label="Тип объекта" name="property" {options} defaultValue="flat" />
-</EstimateButton>
+<CallbackForm />
 
 <Tabs client:load label="Категории проектов" items={categories}>
   <div slot="panelAll">Все проекты</div>
@@ -89,6 +76,21 @@ const categories = [
 </Tabs>
 ```
 
-Use `Field` with `FieldLabel` to label `Input`, `Textarea` and `Checkbox`. Match each label’s `htmlFor` to the control’s unique `id`. Pass a stable, non-empty value for each select option and tab. Hydrate standalone `Checkbox`, `SelectField`, `Tabs` and `EstimateButton` instances rendered from Astro. Set `contact={{ phone, telegramUrl }}` on `EstimateButton` to render the shared callback form in the dialog. Compose the shared `Dialog`, `DialogTrigger` and `DialogContent` inside the same React island. Set `leftIcon` or `rightIcon` to `false` to remove it or to an icon name to swap it. In React trees, `Button` also accepts a custom icon element and supports shadcn’s `asChild` with a React child.
+Use `Field` with `FieldLabel` to label `Input`, `Textarea` and `Checkbox`. Match each label’s `htmlFor` to the control’s unique `id`. Pass a stable, non-empty value for each select option and tab. Hydrate standalone `Checkbox`, `SelectField` and `Tabs` instances rendered from Astro. Set `leftIcon` or `rightIcon` to `false` to remove it or to an icon name to swap it. In React trees, `Button` also accepts a custom icon element and supports shadcn’s `asChild` with a React child.
+
+Load the form configuration with `getCallbackFormProps(Astro.locals)` in the Astro section or layout that renders the React island. Compose `CallbackDialog` and its trigger in that island.
+
+```tsx
+import { CallbackDialog, type CallbackDialogData } from "@/features/contacts";
+import { Button } from "@/shared/ui/Button";
+
+export function EngineerAction({ contact, form }: CallbackDialogData) {
+  return (
+    <CallbackDialog contact={contact} form={form} title="Заявка на замер">
+      <Button leftIcon="phone">Вызвать инженера</Button>
+    </CallbackDialog>
+  );
+}
+```
 
 The stylesheet loads all three design fonts locally through Fontsource, including Cyrillic subsets.

@@ -1,15 +1,14 @@
 ---
 import { BadgeCheck } from "lucide-astro";
-import { ProjectShowcase, type PortfolioProject } from "@/features/portfolio";
+import { getCompanyDetails } from "@/features/company-details/server";
+import { getCallbackFormProps } from "@/features/contacts/server";
+import { getPortfolioProjects } from "@/features/portfolio/server";
 import Container from "@/shared/components/Container.astro";
+import { PortfolioShowcase } from "./PortfolioShowcase";
 
-interface Props {
-  projects: readonly PortfolioProject[];
-  contactHref: string;
-  whatsappUrl: string;
-}
-
-const { projects, contactHref, whatsappUrl } = Astro.props;
+const projects = await getPortfolioProjects();
+const { phone, phoneHref, telegramUrl } = await getCompanyDetails(Astro.locals);
+const form = await getCallbackFormProps(Astro.locals);
 ---
 
 {projects.length > 0 && (
@@ -38,7 +37,7 @@ const { projects, contactHref, whatsappUrl } = Astro.props;
         </p>
       </header>
 
-      <ProjectShowcase client:load {projects} {contactHref} {whatsappUrl} />
+      <PortfolioShowcase client:load {projects} contact={{ phone, phoneHref, telegramUrl }} {form} />
     </Container>
   </section>
 )}

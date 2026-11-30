@@ -1,5 +1,5 @@
 ---
-import { ReviewCard, type Review } from "@/features/reviews";
+import { ReviewsSlider, getReviews } from "@/features/reviews";
 import Container from "@/shared/components/Container.astro";
 
 interface Props {
@@ -7,10 +7,10 @@ interface Props {
   eyebrow: string;
   title: string;
   description: string;
-  reviews: readonly Review[];
 }
 
-const { id = "reviews", eyebrow, title, description, reviews } = Astro.props;
+const { id = "reviews", eyebrow, title, description } = Astro.props;
+const reviews = await getReviews();
 const titleId = `${id}-title`;
 ---
 
@@ -33,12 +33,6 @@ const titleId = `${id}-title`;
       </p>
     </header>
 
-    <ul role="list" class="grid gap-12px l:grid-cols-3 l:gap-24px">
-      {reviews.map((review) => (
-        <li class="grid min-w-0">
-          <ReviewCard review={review} />
-        </li>
-      ))}
-    </ul>
+    <ReviewsSlider {reviews} />
   </Container>
 </section>
