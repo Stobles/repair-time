@@ -4,11 +4,14 @@ import { getAboutCompany } from "@/features/about-company/server";
 import { getCompanyDetails } from "@/features/company-details/server";
 import { getCallbackFormProps } from "@/features/contacts/server";
 import Container from "@/shared/components/Container.astro";
+import { getResponsiveImage } from "@/shared/lib/utils/getResponsiveImage";
 import { DiscussWithEngineerButton } from "./DiscussWithEngineerButton";
 
 const { phone, phoneHref, telegramUrl } = await getCompanyDetails(Astro.locals);
 const form = await getCallbackFormProps(Astro.locals);
 const { eyebrow, title, description, engineer, warranty, quote, cards, ctaLabel } = await getAboutCompany();
+const portrait = await getResponsiveImage(engineer.photo.source, [160, 224, 384, 512, 768, 960]);
+const portraitSizes = "(min-width: 80rem) 466px, (min-width: 1024px) calc((100vw - 96px) * 5 / 12 - 28px), (min-width: 40rem) 112px, 80px";
 
 const competencies = [
   {
@@ -51,10 +54,12 @@ const competencies = [
       <div class="relative l:col-span-5 l:col-start-1 l:row-span-2 l:row-start-1 l:self-center">
         <figure class="flex min-w-0 items-center gap-12px sm:max-l:gap-16px sm:max-l:rounded-xl sm:max-l:border sm:max-l:border-border-default sm:max-l:bg-background-base sm:max-l:px-16px sm:max-l:py-12px sm:max-l:drop-shadow-xs l:relative l:block l:overflow-hidden l:rounded-xl l:border l:border-background-base l:shadow-ui-dialog">
           <img
-            src={engineer.photo.src}
+            src={portrait.src}
+            srcset={portrait.srcset}
+            sizes={portrait.srcset ? portraitSizes : undefined}
             alt={engineer.photo.alt}
-            width={engineer.photo.width}
-            height={engineer.photo.height}
+            width={portrait.width}
+            height={portrait.height}
             loading="lazy"
             decoding="async"
             class="block size-20 shrink-0 rounded-md object-cover sm:max-l:h-36 sm:max-l:w-28 sm:max-l:rounded-lg sm:max-l:border sm:max-l:border-stone-300 sm:max-l:object-[65%_center] l:aspect-square l:h-auto l:w-full l:rounded-none"
@@ -112,7 +117,7 @@ const competencies = [
         </ul>
 
         <div class="hidden l:flex l:h-[41px] l:items-center">
-          <DiscussWithEngineerButton client:load label={ctaLabel} contact={{ phone, phoneHref, telegramUrl }} {form} />
+          <DiscussWithEngineerButton client:visible={{ rootMargin: "200px" }} label={ctaLabel} contact={{ phone, phoneHref, telegramUrl }} {form} />
         </div>
       </div>
     </div>

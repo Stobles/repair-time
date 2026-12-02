@@ -17,5 +17,9 @@ function createClient(url: string | undefined, token: string | undefined) {
   }).with(staticToken(token)).with(rest());
 }
 
+export function getDirectusPublicUrl(apiUrl: URL): URL {
+  return env.DIRECTUS_PUBLIC_URL ? new URL(env.DIRECTUS_PUBLIC_URL) : apiUrl;
+}
+
 export const directus = createClient(DIRECTUS_URL, DIRECTUS_TOKEN);
 export const callbackDirectus = createClient(DIRECTUS_URL, DIRECTUS_CALLBACK_TOKEN);

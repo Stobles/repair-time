@@ -37,7 +37,7 @@ const form = await getCallbackFormProps(Astro.locals);
         </p>
       </header>
 
-      <PortfolioShowcase client:load {projects} contact={{ phone, phoneHref, telegramUrl }} {form} />
+      <PortfolioShowcase client:visible {projects} contact={{ phone, phoneHref, telegramUrl }} {form} />
     </Container>
   </section>
 )}

@@ -1,0 +1,10 @@
+{
+  "thumbnail": { "key": "portfolio-thumb", "width": 128, "height": 128, "fit": "cover" },
+  "gallery": [
+    { "key": "portfolio-480", "width": 480 },
+    { "key": "portfolio-768", "width": 768 },
+    { "key": "portfolio-1024", "width": 1024 }
+  ],
+  "zoom": { "key": "portfolio-zoom", "width": 2048 },
+  "encoding": { "format": "webp", "quality": 75, "withoutEnlargement": true }
+}

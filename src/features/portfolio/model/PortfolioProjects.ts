@@ -1,8 +1,12 @@
+import type { ImageMetadata } from "astro";
 import livingRoomImage from "@/shared/assets/projects/living-room.webp";
 import officeImage from "@/shared/assets/projects/office.webp";
+import type { ResponsiveImage } from "@/shared/lib/utils/getResponsiveImage";
 
 export interface ProjectPhoto {
-  image: { src: string; width?: number; height?: number };
+  image: ResponsiveImage;
+  thumbnail: ResponsiveImage;
+  zoom: ResponsiveImage;
   alt: string;
 }
 
@@ -12,7 +16,7 @@ interface ProjectSpecification {
   highlight?: boolean;
 }
 
-export interface PortfolioProject {
+export interface PortfolioProject<Photo = ProjectPhoto> {
   id: string;
   previewTitle: string;
   previewText?: string;
@@ -20,7 +24,12 @@ export interface PortfolioProject {
   description: string;
   badge?: string;
   specifications: readonly ProjectSpecification[];
-  photos: readonly [ProjectPhoto, ...ProjectPhoto[]];
+  photos: readonly [Photo, ...Photo[]];
+}
+
+export interface LocalProjectPhoto {
+  image: ImageMetadata;
+  alt: string;
 }
 
 const livingRoom = {
@@ -33,7 +42,7 @@ const office = {
 };
 
 // Demo content. The same photos can appear in multiple galleries until project material is available.
-export const portfolioProjects: readonly PortfolioProject[] = [
+export const portfolioProjects: readonly PortfolioProject<LocalProjectPhoto>[] = [
   {
     id: "modern-apartment",
     previewTitle: "Квартира в современном стиле",

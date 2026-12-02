@@ -15,6 +15,7 @@ interface ProjectPhotoSliderProps {
 }
 
 export const maxPhotoZoom = 3;
+const gallerySizes = "(min-width: 80rem) 625px, (min-width: 1024px) calc((100vw - 98px) * 7 / 12 - 65px), (min-width: 40rem) calc(100vw - 50px), calc(100vw - 42px)";
 
 export function ProjectPhotoSlider({
   id,
@@ -54,37 +55,43 @@ export function ProjectPhotoSlider({
         onZoomChange?.(scale);
       }}
     >
-      {photos.map(({ image, alt }, index) => (
-        <SwiperSlide
-          key={index}
-          role="group"
-          aria-roledescription="слайд"
-          aria-label={`${index + 1} из ${photos.length}`}
-          aria-hidden={activeIndex !== index}
-          zoom={expanded}
-          className={cn(
-            "w-full shrink-0 select-none",
-            expanded
-              ? "h-full cursor-zoom-in overflow-hidden [&.swiper-slide-zoomed]:cursor-move [&.swiper-slide-zoomed]:touch-none [&>.swiper-zoom-container]:flex [&>.swiper-zoom-container]:size-full [&>.swiper-zoom-container]:items-center [&>.swiper-zoom-container]:justify-center motion-reduce:[&>.swiper-zoom-container]:transition-none"
-              : "aspect-[5/4] sm:max-l:aspect-[2/1] l:aspect-[4/3]",
-          )}
-        >
-          <img
-            src={image.src}
-            width={image.width}
-            height={image.height}
-            alt={alt}
-            loading={expanded && index === activeIndex ? "eager" : "lazy"}
-            draggable={false}
+      {photos.map(({ image, zoom, alt }, index) => {
+        const photo = expanded ? zoom : image;
+
+        return (
+          <SwiperSlide
+            key={index}
+            role="group"
+            aria-roledescription="слайд"
+            aria-label={`${index + 1} из ${photos.length}`}
+            aria-hidden={activeIndex !== index}
+            zoom={expanded}
             className={cn(
-              "block w-full object-center",
+              "w-full shrink-0 select-none",
               expanded
-                ? "h-auto max-h-full object-contain motion-reduce:transition-none"
-                : "h-full object-cover",
+                ? "h-full cursor-zoom-in overflow-hidden [&.swiper-slide-zoomed]:cursor-move [&.swiper-slide-zoomed]:touch-none [&>.swiper-zoom-container]:flex [&>.swiper-zoom-container]:size-full [&>.swiper-zoom-container]:items-center [&>.swiper-zoom-container]:justify-center motion-reduce:[&>.swiper-zoom-container]:transition-none"
+                : "aspect-[5/4] sm:max-l:aspect-[2/1] l:aspect-[4/3]",
             )}
-          />
-        </SwiperSlide>
-      ))}
+          >
+            <img
+              src={photo.src}
+              srcSet={photo.srcset}
+              sizes={photo.srcset ? gallerySizes : undefined}
+              width={photo.width}
+              height={photo.height}
+              alt={alt}
+              loading={expanded && index === activeIndex ? "eager" : "lazy"}
+              draggable={false}
+              className={cn(
+                "block w-full object-center",
+                expanded
+                  ? "h-auto max-h-full object-contain motion-reduce:transition-none"
+                  : "h-full object-cover",
+              )}
+            />
+          </SwiperSlide>
+        );
+      })}
     </Swiper>
   );
 }

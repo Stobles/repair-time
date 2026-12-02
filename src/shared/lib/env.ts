@@ -1,4 +1,4 @@
-import { DIRECTUS_CALLBACK_TOKEN, DIRECTUS_TOKEN, DIRECTUS_URL } from "astro:env/server";
+import { DIRECTUS_CALLBACK_TOKEN, DIRECTUS_PUBLIC_URL, DIRECTUS_TOKEN, DIRECTUS_URL } from "astro:env/server";
 import { z } from "zod";
 
 const optionalString = z.string().trim().optional().transform((value) => value || undefined);
@@ -6,6 +6,7 @@ const optionalString = z.string().trim().optional().transform((value) => value |
 const envSchema = z.object({
   BASE_URL: z.string().startsWith("/"),
   DIRECTUS_URL: optionalString.pipe(z.url({ protocol: /^https?$/ }).optional()),
+  DIRECTUS_PUBLIC_URL: optionalString.pipe(z.url({ protocol: /^https?$/ }).optional()),
   DIRECTUS_TOKEN: optionalString,
   DIRECTUS_CALLBACK_TOKEN: optionalString,
 }).refine(({ DIRECTUS_URL, DIRECTUS_TOKEN }) => Boolean(DIRECTUS_URL) === Boolean(DIRECTUS_TOKEN), {
@@ -18,6 +19,7 @@ const envSchema = z.object({
 const result = envSchema.safeParse({
   BASE_URL: import.meta.env.BASE_URL,
   DIRECTUS_URL,
+  DIRECTUS_PUBLIC_URL,
   DIRECTUS_TOKEN,
   DIRECTUS_CALLBACK_TOKEN,
 });

@@ -1,4 +1,5 @@
 ---
+import { getResponsiveImage } from "@/shared/lib/utils/getResponsiveImage";
 import { getResponsiveImageClasses } from "@/shared/lib/utils/getResponsiveImageClasses";
 import Badge from "@/shared/ui/Badge.astro";
 import type { HeroSlide } from "../types/heroSlide";
@@ -11,6 +12,12 @@ interface Props {
 const { slide, initial } = Astro.props;
 const { badge, title, description, image, mobileImage, alt } = slide;
 const imageClasses = getResponsiveImageClasses({ ...slide, tabletContainMaxAspectRatio: 4 / 3 });
+const [main, mobile] = await Promise.all([
+  getResponsiveImage(image, [400, 640, 960, 1280, 1440]),
+  mobileImage && getResponsiveImage(mobileImage, [400, 640, 960, 1200]),
+]);
+const mobileSizes = "calc(100vw - 40px)";
+const sizes = `(min-width: 80rem) 690px, (min-width: 1024px) calc((100vw - 96px) * 7 / 12), (min-width: 40rem) calc(100vw - 48px), ${mobileSizes}`;
 ---
 
 <div
@@ -40,18 +47,21 @@ const imageClasses = getResponsiveImageClasses({ ...slide, tabletContainMaxAspec
 
   <div class="relative min-w-0 overflow-hidden bg-background-inverse max-sm:aspect-[4/3] max-sm:rounded-md sm:max-l:h-[337px] sm:max-l:rounded-xl sm:max-l:border sm:max-l:border-border-default sm:max-l:shadow-lg l:col-span-7 l:min-h-[640px]">
     <picture>
-      {mobileImage && (
+      {mobile && (
         <source
           media="(width < 40rem)"
-          srcset={mobileImage.src}
-          width={mobileImage.width}
-          height={mobileImage.height}
+          srcset={mobile.srcset ?? mobile.src}
+          sizes={mobile.srcset ? mobileSizes : undefined}
+          width={mobile.width}
+          height={mobile.height}
         />
       )}
       <img
-        src={image.src}
-        width={image.width}
-        height={image.height}
+        src={main.src}
+        srcset={main.srcset}
+        sizes={main.srcset ? sizes : undefined}
+        width={main.width}
+        height={main.height}
         alt={alt}
         class:list={["absolute inset-0 size-full", imageClasses]}
         draggable="false"

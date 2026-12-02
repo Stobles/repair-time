@@ -24,20 +24,22 @@ const navigation = [
 
 <div
   data-card-slider={isCarousel ? "" : undefined}
+  data-card-slider-pending={isCarousel ? "" : undefined}
   data-card-slider-item={labels.item}
   data-card-slider-single={labels.single}
   data-card-slider-multiple={labels.multiple}
-  class="min-w-0"
+  class="group/card-slider min-w-0"
 >
   <div
     data-card-slider-viewport
-    tabindex={isCarousel ? -1 : undefined}
-    class="swiper group/cards ui-focus min-w-0 [&.swiper-initialized]:touch-pan-y [&.swiper-initialized]:overflow-clip [&.swiper-initialized]:[overflow-clip-margin:4px]"
+    tabindex={isCarousel ? 0 : undefined}
+    class="swiper group/cards ui-focus min-w-0 group-data-[card-slider-pending]/card-slider:overflow-x-auto group-data-[card-slider-pending]/card-slider:scrollbar-none [&.swiper-initialized]:touch-pan-y [&.swiper-initialized]:overflow-clip [&.swiper-initialized]:[overflow-clip-margin:4px]"
   >
     <ul
       role="list"
       class:list={[
         "swiper-wrapper relative grid gap-16px sm:max-l:grid-cols-2 sm:max-l:gap-12px l:grid-cols-3 l:gap-24px group-[.swiper-initialized]/cards:flex group-[.swiper-initialized]/cards:gap-0 group-[.swiper-initialized]/cards:transition-transform",
+        "group-data-[card-slider-pending]/card-slider:grid-flow-col group-data-[card-slider-pending]/card-slider:grid-cols-none group-data-[card-slider-pending]/card-slider:auto-cols-[100%] sm:group-data-[card-slider-pending]/card-slider:auto-cols-[calc((100%-var(--spacing-12px))/2)] l:group-data-[card-slider-pending]/card-slider:auto-cols-[calc((100%-var(--spacing-48px))/3)]",
         listClass,
       ]}
     >
@@ -47,7 +49,11 @@ const navigation = [
 
   {isCarousel && (
     <>
-      <div data-card-slider-controls hidden class="mt-16px flex items-center justify-end gap-8px [&[hidden]]:hidden">
+      <div data-card-slider-controls class:list={[
+        "mt-16px flex items-center justify-end gap-8px group-data-[card-slider-pending]/card-slider:invisible [&[hidden]]:hidden",
+        count === 2 && "sm:group-data-[card-slider-pending]/card-slider:hidden",
+        count === 3 && "l:group-data-[card-slider-pending]/card-slider:hidden",
+      ]}>
         {navigation.map(({ direction, label, Icon }) => (
           <Button
             data-card-slider-nav={direction}
@@ -66,27 +72,30 @@ const navigation = [
 </div>
 
 <script>
-  import Swiper from "swiper";
-  import { A11y, Navigation } from "swiper/modules";
+  import type SwiperInstance from "swiper";
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const getSpeed = () => reducedMotion.matches ? 0 : 300;
 
-  for (const slider of document.querySelectorAll<HTMLElement>("[data-card-slider]")) {
+  async function initializeSlider(slider: HTMLElement) {
     const viewport = slider.querySelector<HTMLElement>("[data-card-slider-viewport]");
     const controls = slider.querySelector<HTMLElement>("[data-card-slider-controls]");
     const previousButton = slider.querySelector<HTMLButtonElement>('[data-card-slider-nav="previous"]');
     const nextButton = slider.querySelector<HTMLButtonElement>('[data-card-slider-nav="next"]');
     const status = slider.querySelector<HTMLElement>("[data-card-slider-status]");
-    if (!viewport || !controls || !previousButton || !nextButton || !status) continue;
+    if (!viewport || !controls || !previousButton || !nextButton || !status) return;
 
-    const updateControls = ({ isLocked }: Swiper) => {
+    const { Swiper, A11y, Navigation } = await import("@/shared/lib/carouselModules");
+
+    const updateControls = ({ isLocked }: SwiperInstance) => {
       if (isLocked && controls.contains(document.activeElement)) {
         viewport.focus({ preventScroll: true });
       }
       controls.hidden = isLocked;
     };
 
+    slider.removeAttribute("data-card-slider-pending");
+    viewport.tabIndex = -1;
     const swiper = new Swiper(viewport, {
       modules: [A11y, Navigation],
       speed: getSpeed(),
@@ -146,4 +155,14 @@ const navigation = [
     reducedMotion.addEventListener("change", updateSpeed);
     swiper.on("destroy", () => reducedMotion.removeEventListener("change", updateSpeed));
   }
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || !(target instanceof HTMLElement)) continue;
+      observer.unobserve(target);
+      void initializeSlider(target).catch((error: unknown) => console.error("Card slider could not initialize", error));
+    }
+  }, { rootMargin: "200px" });
+
+  document.querySelectorAll("[data-card-slider]").forEach((slider) => observer.observe(slider));
 </script>

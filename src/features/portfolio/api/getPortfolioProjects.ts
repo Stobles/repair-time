@@ -1,8 +1,8 @@
 import { readItems } from "@directus/sdk";
 import { z } from "zod";
-import { directus } from "@/shared/lib/directus/Directus";
-import { getDirectusAssetUrl } from "@/shared/lib/utils/getDirectusAssetUrl";
-import { portfolioProjects, type PortfolioProject, type ProjectPhoto } from "../model/PortfolioProjects";
+import { directus, getDirectusPublicUrl } from "@/shared/lib/directus/Directus";
+import { portfolioProjects, type PortfolioProject } from "../model/PortfolioProjects";
+import { getDirectusPortfolioPhoto, getLocalPortfolioPhoto } from "./getPortfolioPhoto";
 
 const requiredText = z.string().trim().min(1, "Enter a non-empty value.");
 const optionalText = z.string().nullish().transform((value) => value?.trim() || undefined);
@@ -31,10 +31,17 @@ const projectSchema = z.object({
   photos: z.tuple([photoSchema], { error: "Add at least one image to the portfolio gallery." }).rest(photoSchema),
 });
 
-export async function getPortfolioProjects(): Promise<readonly PortfolioProject[]> {
-  if (!directus) return portfolioProjects;
+function getLocalPortfolioProjects(): Promise<PortfolioProject[]> {
+  return Promise.all(portfolioProjects.map(async ({ photos: [first, ...rest], ...project }) => ({
+    ...project,
+    photos: await Promise.all([getLocalPortfolioPhoto(first), ...rest.map(getLocalPortfolioPhoto)]),
+  })));
+}
 
-  const { url } = directus;
+export async function getPortfolioProjects(): Promise<readonly PortfolioProject[]> {
+  if (!directus) return getLocalPortfolioProjects();
+
+  const assetUrl = getDirectusPublicUrl(directus.url);
   const items = await directus.request(readItems("portfolio_projects", {
     fields: [
       "id", "title", "description", "preview_title", "preview_text", "badge", "specifications",
@@ -48,7 +55,7 @@ export async function getPortfolioProjects(): Promise<readonly PortfolioProject[
     throw new Error("Failed to load portfolio projects from Directus. Check the schema and read permissions.", { cause });
   });
 
-  if (items.length === 0) return portfolioProjects;
+  if (items.length === 0) return getLocalPortfolioProjects();
   return items.map((item) => {
     const result = projectSchema.safeParse(item);
     if (!result.success) {
@@ -57,14 +64,7 @@ export async function getPortfolioProjects(): Promise<readonly PortfolioProject[
     }
 
     const project = result.data;
-    const toPhoto = ({ file_id: file }: z.infer<typeof photoSchema>): ProjectPhoto => ({
-      image: {
-        src: getDirectusAssetUrl(url, file.id),
-        width: file.width ?? undefined,
-        height: file.height ?? undefined,
-      },
-      alt: file.description,
-    });
+    const toPhoto = ({ file_id: file }: z.infer<typeof photoSchema>) => getDirectusPortfolioPhoto(assetUrl, file);
     const [firstPhoto, ...remainingPhotos] = project.photos;
 
     return {

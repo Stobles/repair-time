@@ -1,7 +1,9 @@
+import { isDeepStrictEqual } from "node:util";
 import {
   createField, createFolder, createRelation, readFieldsByCollection,
-  readFolders, readRelationByCollection,
+  readFolders, readRelationByCollection, readSettings, updateSettings,
 } from "@directus/sdk";
+import photoPresets from "../src/features/portfolio/model/photoPresets.json" with { type: "json" };
 import { allowPublicFiles, ensurePolicy, grantUserPolicy } from "./directusAccess.mjs";
 import { ensureCollection, ensureDefaultLayout, translations, withContentAdmin } from "./directusContent.mjs";
 
@@ -10,6 +12,28 @@ const projectFiles = "portfolio_project_files";
 const files = "directus_files";
 const folderName = "Портфолио (публичные фото)";
 const published = { status: { _eq: "published" } };
+
+async function ensurePhotoPresets(admin) {
+  const settings = await admin.request(readSettings({ fields: ["storage_asset_presets", "storage_asset_transform"] }));
+  const existing = settings.storage_asset_presets ?? [];
+  const { thumbnail, gallery, zoom, encoding } = photoPresets;
+  const desired = new Map([thumbnail, ...gallery.map((preset) => ({ ...preset, fit: "inside" })), {
+    ...zoom, fit: "inside",
+  }].map((preset) => [preset.key, { ...preset, ...encoding }]));
+  const next = existing.map((preset) => {
+    const replacement = desired.get(preset.key);
+    desired.delete(preset.key);
+    return replacement ?? preset;
+  });
+  next.push(...desired.values());
+
+  const changes = {};
+  if (!isDeepStrictEqual(existing, next)) changes.storage_asset_presets = next;
+  if (settings.storage_asset_transform !== "all" && settings.storage_asset_transform !== "presets") {
+    changes.storage_asset_transform = "presets";
+  }
+  if (Object.keys(changes).length > 0) await admin.request(updateSettings(changes));
+}
 
 const id = {
   field: "id", type: "uuid",
@@ -181,4 +205,5 @@ await withContentAdmin({ envFile, name: "portfolio" }, async (admin, readerId) =
     await grantUserPolicy(admin, readerId, policy);
   }
   await allowPublicFiles(admin, folderFilter);
+  await ensurePhotoPresets(admin);
 });

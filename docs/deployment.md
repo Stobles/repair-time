@@ -74,6 +74,22 @@ Nginx и Certbot устанавливаются непосредственно �
 
 Домены `example.ru` и `cms.example.ru` являются временными примерами.
 
+### Сжатие статических ответов сайта
+
+Проверьте заголовки главной страницы и файлов CSS и JS из `/_astro/` на фактическом HTTPS-адресе. Для проверки используйте GET-запрос `curl -sS -D - -o /dev/null -H 'Accept-Encoding: br, gzip' <URL>`. Ожидается `Content-Encoding: gzip` или `br` и `Vary: Accept-Encoding`.
+
+Если сжатия нет, добавьте следующие директивы в существующий блок `server` сайта, который проксирует запросы в Astro.
+
+```nginx
+gzip on;
+gzip_vary on;
+gzip_comp_level 5;
+gzip_min_length 1024;
+gzip_types text/css text/javascript application/javascript;
+```
+
+Выполните `sudo nginx -t`, затем `sudo systemctl reload nginx` и повторите проверку HTTP-заголовков. Для оценки Performance запустите Lighthouse на главной странице с холодным кэшем по три раза на каждом профиле и сравните медианы с замерами предыдущей сборки.
+
 ## 5. Структура репозитория
 
 ```text
@@ -167,10 +183,13 @@ Production Compose должен использовать `image`, а не `build
 
 ```dotenv
 DIRECTUS_URL=https://cms.example.ru
+DIRECTUS_PUBLIC_URL=https://cms.example.ru
 DIRECTUS_TOKEN=
 ```
 
 `DIRECTUS_TOKEN` используется только для чтения контента во время статической генерации.
+
+Во время сборки Astro скачивает оригиналы фотографий Hero и блока «О компании» через `DIRECTUS_URL` и сохраняет оптимизированные версии в `dist`. Публичные ссылки на фото портфолио формируются из `DIRECTUS_PUBLIC_URL`, а при пустом значении используется `DIRECTUS_URL`. Перед первой сборкой с пресетами выполните `npm run directus:setup:portfolio` для целевого экземпляра Directus.
 
 Токен передаётся через GitHub Actions Secrets и Docker Build Secrets. Не передавать секреты через Docker ARG и не копировать `.env` в образ.
 

@@ -1,18 +1,13 @@
 import type { DirectusSchema } from "@/shared/lib/directus/DirectusSchema";
 import type { ImageFit, ImagePosition } from "@/shared/lib/utils/getResponsiveImageClasses";
-
-export interface HeroImage {
-  src: string;
-  width?: number;
-  height?: number;
-}
+import type { ImageSource } from "@/shared/lib/utils/getResponsiveImage";
 
 export interface HeroSlide {
   badge?: string;
   title: string;
   description: string;
-  image: HeroImage;
-  mobileImage?: HeroImage;
+  image: ImageSource;
+  mobileImage?: ImageSource;
   imageFit?: ImageFit;
   imagePosition?: ImagePosition;
   mobileImageFit?: ImageFit;

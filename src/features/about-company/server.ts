@@ -1,8 +1,9 @@
 import { readSingleton } from "@directus/sdk";
 import { z } from "zod";
 import engineerDesktop from "@/assets/AboutCompany/EngineerDesktop.jpg";
-import { directus } from "@/shared/lib/directus/Directus";
-import { getDirectusAssetUrl } from "@/shared/lib/utils/getDirectusAssetUrl";
+import { directus, getDirectusPublicUrl } from "@/shared/lib/directus/Directus";
+import { canTransformDirectusImage, getDirectusAssetUrl } from "@/shared/lib/utils/getDirectusAssetUrl";
+import type { ImageSource } from "@/shared/lib/utils/getResponsiveImage";
 import localAbout from "./model/localAbout.json";
 
 const requiredText = z.string().trim().min(1, "Enter a non-empty value.");
@@ -36,15 +37,13 @@ const aboutSchema = z.object({
 });
 
 const localPhoto = {
-  src: engineerDesktop.src,
-  width: engineerDesktop.width,
-  height: engineerDesktop.height,
+  source: engineerDesktop,
   alt: localAbout.engineer_photo_alt,
 };
 
 function toAboutCompany(
   content: Omit<z.infer<typeof aboutSchema>, "engineer_photo">,
-  photo: { src: string; width?: number; height?: number; alt: string },
+  photo: { source: ImageSource; alt: string },
 ) {
   return {
     eyebrow: content.eyebrow,
@@ -91,9 +90,13 @@ export async function getAboutCompany() {
   const file = result.data.engineer_photo;
   const photo = file
     ? {
-      src: getDirectusAssetUrl(directus.url, file.id),
-      width: file.width ?? undefined,
-      height: file.height ?? undefined,
+      source: {
+        src: getDirectusAssetUrl(directus.url, file.id),
+        publicSrc: getDirectusAssetUrl(getDirectusPublicUrl(directus.url), file.id),
+        width: file.width ?? undefined,
+        height: file.height ?? undefined,
+        optimize: canTransformDirectusImage(file.type),
+      },
       alt: result.data.engineer_photo_alt ?? "",
     }
     : localPhoto;

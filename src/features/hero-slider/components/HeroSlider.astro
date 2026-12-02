@@ -58,16 +58,49 @@ const controls = [
 </div>
 
 <script>
-  import Swiper from "swiper";
-  import { A11y, Navigation, Pagination } from "swiper/modules";
+  import type SwiperInstance from "swiper";
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const formatSlideNumber = (number: number) => String(number).padStart(2, "0");
 
-  for (const slider of document.querySelectorAll<HTMLElement>("[data-hero-slider]")) {
+  function waitForFirstPaint(): Promise<void> {
+    if (!window.PerformanceObserver?.supportedEntryTypes.includes("paint")) {
+      return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    }
+
+    return new Promise((resolve) => {
+      const finish = () => {
+        observer.disconnect();
+        window.clearTimeout(timeout);
+        resolve();
+      };
+      const observer = new PerformanceObserver((entries) => {
+        if (entries.getEntriesByName("first-contentful-paint").length) finish();
+      });
+      const timeout = window.setTimeout(finish, 1500);
+      observer.observe({ type: "paint", buffered: true });
+    });
+  }
+
+  async function initializeSlider(slider: HTMLElement) {
+    const firstPaint = waitForFirstPaint();
+    const firstImage = slider.querySelector<HTMLImageElement>('img[fetchpriority="high"]');
+    if (firstImage) {
+      await new Promise<void>((resolve) => {
+        const timeout = window.setTimeout(resolve, 1500);
+        const finish = () => {
+          window.clearTimeout(timeout);
+          resolve();
+        };
+        void firstImage.decode().then(finish, finish);
+      });
+    }
+    await firstPaint;
+
+    const { Swiper, A11y, Navigation, Pagination } = await import("@/shared/lib/carouselModules");
     const nextButton = slider.querySelector<HTMLButtonElement>('[data-hero-nav="next"]');
 
-    function updateSlideInteractivity(swiper: Swiper) {
+    function updateSlideInteractivity(swiper: SwiperInstance) {
       const activeSlide = swiper.slides[swiper.activeIndex];
 
       for (const slide of swiper.slides) {
@@ -111,5 +144,9 @@ const controls = [
         slideChange: updateSlideInteractivity,
       },
     });
+  }
+
+  for (const slider of document.querySelectorAll<HTMLElement>("[data-hero-slider]")) {
+    void initializeSlider(slider).catch((error: unknown) => console.error("Hero slider could not initialize", error));
   }
 </script>

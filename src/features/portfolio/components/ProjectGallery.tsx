@@ -53,7 +53,7 @@ export function ProjectGallery({ project }: ProjectGalleryProps) {
           aria-label="Миниатюры фотографий"
           className="col-start-1 row-start-2 flex flex-wrap items-center gap-ui-gutter max-l:pb-12px max-l:pl-12px sm:gap-ui-inset"
         >
-          {thumbnails.map(({ image, alt }, offset) => {
+          {thumbnails.map(({ thumbnail, alt }, offset) => {
             const index = firstThumbnail + offset;
             return (
               <Button
@@ -67,9 +67,9 @@ export function ProjectGallery({ project }: ProjectGalleryProps) {
                 className="relative size-11! overflow-hidden p-0! shadow-xs after:pointer-events-none after:absolute after:inset-0 after:rounded-ui-control after:inset-ring after:inset-ring-border-default aria-current:after:inset-ring-2 aria-current:after:inset-ring-border-accent sm:size-14!"
               >
                 <img
-                  src={image.src}
-                  width={image.width}
-                  height={image.height}
+                  src={thumbnail.src}
+                  width={thumbnail.width}
+                  height={thumbnail.height}
                   alt=""
                   loading="lazy"
                   className="size-full object-cover"

@@ -1,8 +1,8 @@
 import { readItems } from "@directus/sdk";
-import { directus } from "@/shared/lib/directus/Directus";
+import { directus, getDirectusPublicUrl } from "@/shared/lib/directus/Directus";
 import { getDirectusAssetUrl } from "@/shared/lib/utils/getDirectusAssetUrl";
 import { heroSlides } from "../model/localHeroSlides";
-import type { HeroImage, HeroSlide, HeroSlideFields } from "../types/heroSlide";
+import type { HeroSlide, HeroSlideFields } from "../types/heroSlide";
 
 export async function getHeroSlides(): Promise<readonly HeroSlide[]> {
   if (!directus) return heroSlides;
@@ -42,9 +42,12 @@ function mapHeroSlides(
   slides: readonly HeroSlideFields[],
   directusUrl: URL,
 ): HeroSlide[] {
-  function mapImage({ id, width, height }: HeroSlideFields["image"]): HeroImage {
+  const publicUrl = getDirectusPublicUrl(directusUrl);
+
+  function mapImage({ id, width, height }: HeroSlideFields["image"]) {
     return {
       src: getDirectusAssetUrl(directusUrl, id),
+      publicSrc: getDirectusAssetUrl(publicUrl, id),
       width: width ?? undefined,
       height: height ?? undefined,
     };
