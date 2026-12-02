@@ -1,23 +1,16 @@
 ---
-import { getResponsiveImage } from "@/shared/lib/utils/getResponsiveImage";
 import { getResponsiveImageClasses } from "@/shared/lib/utils/getResponsiveImageClasses";
 import Badge from "@/shared/ui/Badge.astro";
-import type { HeroSlide } from "../types/heroSlide";
+import type { PreparedHeroSlide } from "../api/prepareHeroSlide";
 
 interface Props {
-  slide: HeroSlide;
+  slide: PreparedHeroSlide;
   initial: boolean;
 }
 
 const { slide, initial } = Astro.props;
-const { badge, title, description, image, mobileImage, alt } = slide;
+const { badge, title, description, mainImage: main, mobileSource: mobile, alt } = slide;
 const imageClasses = getResponsiveImageClasses({ ...slide, tabletContainMaxAspectRatio: 4 / 3 });
-const [main, mobile] = await Promise.all([
-  getResponsiveImage(image, [400, 640, 960, 1280, 1440]),
-  mobileImage && getResponsiveImage(mobileImage, [400, 640, 960, 1200]),
-]);
-const mobileSizes = "calc(100vw - 40px)";
-const sizes = `(min-width: 80rem) 690px, (min-width: 1024px) calc((100vw - 96px) * 7 / 12), (min-width: 40rem) calc(100vw - 48px), ${mobileSizes}`;
 ---
 
 <div
@@ -49,9 +42,9 @@ const sizes = `(min-width: 80rem) 690px, (min-width: 1024px) calc((100vw - 96px)
     <picture>
       {mobile && (
         <source
-          media="(width < 40rem)"
+          media={mobile.media}
           srcset={mobile.srcset ?? mobile.src}
-          sizes={mobile.srcset ? mobileSizes : undefined}
+          sizes={mobile.srcset ? mobile.sizes : undefined}
           width={mobile.width}
           height={mobile.height}
         />
@@ -59,7 +52,7 @@ const sizes = `(min-width: 80rem) 690px, (min-width: 1024px) calc((100vw - 96px)
       <img
         src={main.src}
         srcset={main.srcset}
-        sizes={main.srcset ? sizes : undefined}
+        sizes={main.srcset ? main.sizes : undefined}
         width={main.width}
         height={main.height}
         alt={alt}

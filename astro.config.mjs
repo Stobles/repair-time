@@ -3,10 +3,11 @@ import { defineConfig, envField } from "astro/config";
 
 import react from "@astrojs/react";
 import node from "@astrojs/node";
+import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { loadEnv } from "vite";
 
-const site = "https://example.ru";
+const site = "https://vremya-remont.ru/";
 
 /** @type {import("astro").AstroIntegration} */
 const directusImages = {
@@ -35,7 +36,11 @@ const directusImages = {
 export default defineConfig({
   output: "static",
 
-  integrations: [react(), directusImages],
+  integrations: [
+    react(),
+    directusImages,
+    sitemap({ filter: (page) => !/^\/ui-kit\/?$/.test(new URL(page).pathname) }),
+  ],
 
   adapter: node({ mode: "standalone" }),
 

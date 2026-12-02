@@ -1,13 +1,14 @@
 ---
+import type { ComponentProps } from "astro/types";
+import SEO from "@/shared/components/SEO.astro";
 import { baseHref } from "@/shared/lib/BasePath";
 import "@/shared/styles/global.css";
 
-interface Props {
-	title?: string;
+interface Props extends ComponentProps<typeof SEO> {
 	lang?: string;
 }
 
-const { title = "Astro Basics", lang = "en" } = Astro.props;
+const { lang = "ru", ...seo } = Astro.props;
 ---
 
 <!doctype html>
@@ -18,7 +19,8 @@ const { title = "Astro Basics", lang = "en" } = Astro.props;
 		<link rel="icon" type="image/svg+xml" href={`${baseHref}favicon.svg`} />
 		<link rel="icon" href={`${baseHref}favicon.ico`} />
 		<meta name="generator" content={Astro.generator} />
-		<title>{title}</title>
+		<SEO {...seo} />
+		<slot name="head" />
 	</head>
 	<body class="flex flex-col m-0 h-full">
 		<slot />

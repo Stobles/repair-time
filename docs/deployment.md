@@ -60,7 +60,7 @@ Nginx и Certbot устанавливаются непосредственно �
 
 Маршрутизация:
 
-- `https://example.ru` → Nginx → `127.0.0.1:3000` → Astro.
+- `https://vremya-remont.ru/` → Nginx → `127.0.0.1:3000` → Astro.
 - `https://cms.example.ru` → Nginx → `127.0.0.1:8055` → Directus.
 - Astro обращается к Directus во время выполнения через `http://directus:8055`.
 - Directus обращается к PostgreSQL через `database:5432`.
@@ -72,7 +72,7 @@ Nginx и Certbot устанавливаются непосредственно �
 - `postgres_data`;
 - `directus_uploads`.
 
-Домены `example.ru` и `cms.example.ru` являются временными примерами.
+`cms.example.ru` в примерах обозначает адрес Directus. Публичный адрес сайта задаётся в `site` в `astro.config.mjs`.
 
 ### Сжатие статических ответов сайта
 
@@ -218,6 +218,8 @@ ASTRO_IMAGE=
 `DIRECTUS_PUBLIC_URL` используется для публичного адреса CMS и при необходимости для формирования доступных браузеру ссылок на изображения.
 
 Перед добавлением новых переменных необходимо проверить существующую реализацию клиента Directus и схему `env` в `astro.config.mjs`.
+
+Astro генерирует `robots.txt`, `sitemap-index.xml` и `sitemap-0.xml` с публичным адресом сайта. `/ui-kit` остаётся доступным с `noindex` и исключён из sitemap. Docker-сборка проверяет наличие этих файлов и переносит их вместе с `dist` в итоговый образ.
 
 ## 9. Обновление контента
 

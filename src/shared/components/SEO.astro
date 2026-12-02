@@ -1,0 +1,55 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  robots?: string;
+  siteName?: string;
+  locale?: string;
+  socialImage?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
+  structuredData?: Record<string, unknown>;
+}
+
+const { title, description, robots = "index, follow", siteName, locale, socialImage, structuredData } = Astro.props;
+const site = Astro.site;
+const canonical = site && new URL(Astro.url.pathname, site);
+const imageUrl = socialImage && site && new URL(socialImage.src, site);
+const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, "\\u003c");
+---
+
+<title>{title}</title>
+{description && <meta name="description" content={description} />}
+<meta name="robots" content={robots} />
+{canonical && <link rel="canonical" href={canonical.href} />}
+{site && <link rel="sitemap" href={new URL("sitemap-index.xml", site).href} />}
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+{canonical && <meta property="og:url" content={canonical.href} />}
+{siteName && <meta property="og:site_name" content={siteName} />}
+{locale && <meta property="og:locale" content={locale} />}
+{imageUrl && socialImage && (
+  <>
+    <meta property="og:image" content={imageUrl.href} />
+    <meta property="og:image:width" content={String(socialImage.width)} />
+    <meta property="og:image:height" content={String(socialImage.height)} />
+    <meta property="og:image:alt" content={socialImage.alt} />
+  </>
+)}
+
+<meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
+<meta name="twitter:title" content={title} />
+{description && <meta name="twitter:description" content={description} />}
+{imageUrl && socialImage && (
+  <>
+    <meta name="twitter:image" content={imageUrl.href} />
+    <meta name="twitter:image:alt" content={socialImage.alt} />
+  </>
+)}
+
+{jsonLd && <script type="application/ld+json" set:html={jsonLd} />}

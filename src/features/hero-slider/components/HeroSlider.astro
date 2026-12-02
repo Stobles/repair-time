@@ -1,11 +1,11 @@
 ---
 import { ChevronLeft, ChevronRight } from "lucide-astro";
 import { Button } from "@/shared/ui/Button";
-import type { HeroSlide as HeroSlideData } from "../types/heroSlide";
+import type { PreparedHeroSlide } from "../api/prepareHeroSlide";
 import HeroSlide from "./HeroSlide.astro";
 
 interface Props {
-  slides: readonly HeroSlideData[];
+  slides: readonly PreparedHeroSlide[];
 }
 
 const { slides } = Astro.props;

@@ -1,12 +1,15 @@
 ---
 import { getCompanyDetails } from "@/features/company-details/server";
 import { getCallbackFormProps } from "@/features/contacts/server";
-import { HeroSlider } from "@/features/hero-slider";
-import { getHeroSlides } from "@/features/hero-slider/api/getHeroSlides";
+import { HeroSlider, type PreparedHeroSlide } from "@/features/hero-slider";
 import Container from "@/shared/components/Container.astro";
 import { RequestCallButton } from "./RequestCallButton";
 
-const slides = await getHeroSlides();
+interface Props {
+  slides: readonly PreparedHeroSlide[];
+}
+
+const { slides } = Astro.props;
 const { phone, phoneHref, telegramUrl } = await getCompanyDetails(Astro.locals);
 const form = await getCallbackFormProps(Astro.locals);
 ---
