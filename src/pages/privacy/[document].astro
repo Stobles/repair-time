@@ -1,0 +1,32 @@
+---
+import type { InferGetStaticPropsType } from "astro";
+import { getCompanyDetails } from "@/features/company-details/server";
+import { PrivacyDocumentContent } from "@/features/privacy/components/PrivacyDocumentContent";
+import { privacyDocuments } from "@/features/privacy/model/privacyDocuments";
+import Layout from "@/layouts/Layout.astro";
+import Container from "@/shared/components/Container.astro";
+import { baseHref } from "@/shared/lib/BasePath";
+
+export function getStaticPaths() {
+  return (["policy", "consent"] as const).map((kind) => ({ params: { document: kind }, props: { kind } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { kind } = Astro.props;
+const { companyName, privacyOperator } = await getCompanyDetails(Astro.locals);
+const { title, description } = privacyDocuments[kind];
+---
+
+<Layout title={`${title} · ${companyName}`} {description} siteName={companyName} locale="ru_RU">
+  <main>
+    <Container class="py-32px l:py-48px">
+      <article class="mx-auto grid max-w-3xl gap-24px l:gap-32px">
+        <a href={baseHref} class="ui-focus w-fit rounded-sm text-desktop-body-regular text-text-accent-dark underline underline-offset-2">
+          На главную
+        </a>
+        <h1 class="text-mobile-h1 text-text-primary l:text-desktop-h2">{title}</h1>
+        <PrivacyDocumentContent {kind} operator={privacyOperator} />
+      </article>
+    </Container>
+  </main>
+</Layout>

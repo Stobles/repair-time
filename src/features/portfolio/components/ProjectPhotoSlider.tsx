@@ -32,8 +32,10 @@ export function ProjectPhotoSlider({
       id={id}
       className={cn(
         "min-w-0 touch-pan-y overflow-hidden [&>.swiper-wrapper]:flex [&>.swiper-wrapper]:items-center [&>.swiper-wrapper]:transition-transform",
-        expanded &&
-          "h-[min(74dvh,110vw,calc(100dvh-12rem),44rem)] min-h-24 rounded-lg bg-background-inverse [&>.swiper-wrapper]:h-full",
+        expanded && [
+          "min-h-24 rounded-lg bg-background-inverse [&>.swiper-wrapper]:h-full",
+          "h-[min(42dvh,80vw,calc(100dvh-12rem))] sm:max-l:h-[min(56dvh,65vw,calc(100dvh-12rem),34rem)] l:h-[min(74dvh,110vw,calc(100dvh-12rem),44rem)]",
+        ],
       )}
       modules={expanded ? [Keyboard, Zoom] : undefined}
       keyboard={expanded && { enabled: true, pageUpDown: false }}

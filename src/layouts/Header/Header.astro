@@ -8,6 +8,7 @@ import { HeaderActions, type HeaderLink } from "./HeaderActions";
 
 interface Props {
   companyName: string;
+  logoSrc?: string;
   phone: string;
   phoneHref: string;
   telegramUrl: string;
@@ -16,55 +17,84 @@ interface Props {
   links: readonly HeaderLink[];
 }
 
-const { companyName, phone, phoneHref, telegramUrl, schedule, license, links } = Astro.props;
+const { companyName, logoSrc, phone, phoneHref, telegramUrl, schedule, license, links } = Astro.props;
 const form = await getCallbackFormProps(Astro.locals);
 ---
 
-<header class="border-b border-border-default bg-background-base/95 shadow-xs backdrop-blur-md">
-  <div class="hidden border-b border-border-default bg-background-subtle sm:block">
-    <Container class="flex flex-wrap items-center justify-between gap-x-24px gap-y-4px py-8px">
-      <ul class="flex flex-wrap items-center gap-x-24px gap-y-4px text-desktop-caption-medium text-text-tertiary">
-        <li class="flex items-center gap-ui-gutter">
-          <Clock3 aria-hidden="true" className="size-3 shrink-0 text-text-accent" />
-          {schedule}
-        </li>
-        <li class="flex items-center gap-ui-gutter">
-          <BadgeCheck aria-hidden="true" className="size-3.5 shrink-0 text-text-accent" />
-          {license}
-        </li>
-      </ul>
-      <a href={telegramUrl} target="_blank" rel="noopener" class="ui-focus flex shrink-0 items-center gap-4px border-s border-border-default ps-5 text-desktop-title-extra-small text-functional-telegram hover:underline">
-        <MessageSquareText aria-hidden="true" className="size-3 shrink-0" />
-        Написать в Telegram
-      </a>
-    </Container>
-  </div>
-
-  <Container class="flex min-h-[63px] items-center gap-4px sm:min-h-[66px] sm:gap-12px l:min-h-20 l:gap-32px">
-    <a href={baseHref} class="ui-focus me-auto shrink-0 rounded-ui-control whitespace-nowrap l:me-0">
-      <Logo {companyName} />
-    </a>
-
-    {links.length > 0 && (
-      <nav aria-label="Разделы сайта" class="hidden h-32px shrink-0 items-center border-s border-border-default ps-32px l:flex l:max-xl:ps-16px">
-        <ul class="flex items-center gap-24px l:max-xl:gap-8px">
-          {links.map(({ id, label }) => (
-            <li>
-              <a href={`#${id}`} class="ui-focus inline-flex rounded-sm py-8px text-desktop-navigation whitespace-nowrap text-text-secondary uppercase transition-colors hover:text-text-accent-dark">
-                {label}
-              </a>
-            </li>
-          ))}
+<div
+  data-site-header-slot
+  class="group/site-header shrink-0 max-l:data-[after-hero]:sticky max-l:data-[after-hero]:top-0 max-l:data-[after-hero]:z-30"
+>
+  <header class:list={[
+    "border-b border-border-default bg-background-base/95 shadow-xs backdrop-blur-md",
+    "motion-safe:max-l:group-data-[after-hero]/site-header:animate-in motion-safe:max-l:group-data-[after-hero]/site-header:slide-in-from-top-full motion-safe:max-l:group-data-[after-hero]/site-header:duration-200",
+  ]}>
+    <div class="hidden border-b border-border-default bg-background-subtle sm:block">
+      <Container class="flex flex-wrap items-center justify-between gap-x-24px gap-y-4px py-8px">
+        <ul class="flex flex-wrap items-center gap-x-24px gap-y-4px text-desktop-caption-medium text-text-tertiary">
+          <li class="flex items-center gap-ui-gutter">
+            <Clock3 aria-hidden="true" className="size-3 shrink-0 text-text-accent" />
+            {schedule}
+          </li>
+          <li class="flex items-center gap-ui-gutter">
+            <BadgeCheck aria-hidden="true" className="size-3.5 shrink-0 text-text-accent" />
+            {license}
+          </li>
         </ul>
-      </nav>
-    )}
-
-    <div class="flex shrink-0 items-center gap-4px sm:gap-12px l:ms-auto l:gap-24px">
-      <a href={phoneHref} aria-label={`Позвонить по номеру ${phone}`} class="ui-focus grid size-11 place-items-center rounded-sm whitespace-nowrap text-text-primary transition-colors hover:text-text-accent-dark sm:size-auto">
-        <Phone aria-hidden="true" className="size-[18px] text-text-accent sm:hidden" />
-        <span class="hidden text-tablet-title-medium l:inline l:text-desktop-title-medium">{phone}</span>
-      </a>
-      <HeaderActions client:load {form} {links} {phone} {phoneHref} {telegramUrl} {schedule} {license} />
+        <div class="flex shrink-0 items-center gap-x-16px text-desktop-title-extra-small">
+          <a href={phoneHref} class="ui-focus hidden rounded-sm text-text-primary hover:text-text-accent-dark l:inline-flex">
+            {phone}
+          </a>
+          <a href={telegramUrl} target="_blank" rel="noopener" class="ui-focus flex items-center gap-4px border-s border-border-default ps-5 text-functional-telegram hover:underline">
+            <MessageSquareText aria-hidden="true" className="size-3 shrink-0" />
+            Написать в Telegram
+          </a>
+        </div>
+      </Container>
     </div>
-  </Container>
-</header>
+
+    <Container class="flex min-h-[63px] items-center gap-4px sm:min-h-[66px] sm:gap-12px l:min-h-20 l:gap-32px">
+      <a href={baseHref} class="ui-focus me-auto shrink-0 rounded-ui-control whitespace-nowrap l:me-0">
+        <Logo {companyName} {logoSrc} />
+      </a>
+
+      {links.length > 0 && (
+        <nav aria-label="Разделы сайта" class="hidden h-32px shrink-0 items-center border-s border-border-default ps-32px l:flex l:max-xl:ps-16px">
+          <ul class="flex items-center gap-24px l:max-xl:gap-8px">
+            {links.map(({ id, label }) => (
+              <li>
+                <a href={`#${id}`} class="ui-focus inline-flex rounded-sm py-8px text-desktop-navigation whitespace-nowrap text-text-secondary uppercase transition-colors hover:text-text-accent-dark">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <div class="flex shrink-0 items-center gap-4px sm:gap-12px l:ms-auto l:gap-24px">
+        <a
+          href={phoneHref}
+          aria-label={`Позвонить по номеру ${phone}`}
+          class="ui-focus grid size-11 shrink-0 place-items-center rounded-sm text-text-primary transition-colors hover:text-text-accent-dark l:hidden"
+        >
+          <Phone aria-hidden="true" className="size-[18px] text-text-accent" />
+        </a>
+        <HeaderActions client:load {form} {links} {phone} {phoneHref} {telegramUrl} {schedule} {license} />
+      </div>
+    </Container>
+  </header>
+</div>
+
+<script>
+  const headerSlot = document.querySelector("[data-site-header-slot]");
+  const hero = document.querySelector("[data-site-hero]");
+
+  if (headerSlot && hero) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry) headerSlot.toggleAttribute("data-after-hero", entry.boundingClientRect.bottom <= 0);
+    });
+
+    observer.observe(hero);
+  }
+</script>

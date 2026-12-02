@@ -1,7 +1,10 @@
+import type { PrivacyOperator } from "@/features/privacy/model/privacyDocuments";
+
 export interface CallbackFormProps {
   propertyTypes: readonly { value: string; label: string }[];
   submitUrl: string;
   available: boolean;
+  privacy: { operator: PrivacyOperator; rootHref: string };
 }
 
 export interface CallbackDialogData {

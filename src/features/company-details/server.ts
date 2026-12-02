@@ -1,6 +1,8 @@
 import { readSingleton } from "@directus/sdk";
 import { z } from "zod";
-import { directus } from "@/shared/lib/directus/Directus";
+import type { PrivacyOperator } from "@/features/privacy/model/privacyDocuments";
+import { directus, getDirectusPublicUrl } from "@/shared/lib/directus/Directus";
+import { getDirectusAssetUrl } from "@/shared/lib/utils/getDirectusAssetUrl";
 import localContacts from "./model/localContacts.json";
 
 const phoneSchema = z.string().trim()
@@ -8,6 +10,8 @@ const phoneSchema = z.string().trim()
   .refine((value) => /^\+[1-9]\d{6,14}$/.test(normalizePhone(value)));
 const optionalIdentifier = (pattern: RegExp) => z.string().regex(pattern).or(z.literal("")).nullish();
 const companyDetailsSchema = z.object({
+  company_name: z.string().trim().nullish(),
+  logo: z.uuid().nullish(),
   phone: phoneSchema,
   email: z.string().trim().pipe(z.email()),
   telegram_phone: phoneSchema,
@@ -15,6 +19,7 @@ const companyDetailsSchema = z.object({
   proprietor_name: z.string().trim().nullish(),
   inn: optionalIdentifier(/^\d{12}$/),
   ogrnip: optionalIdentifier(/^\d{15}$/),
+  operator_address: z.string().trim().nullish(),
 });
 
 const exampleRequisites = {
@@ -38,9 +43,7 @@ export function getCompanyDetails(locals: App.Locals) {
 
 async function loadCompanyDetails() {
   const content = directus
-    ? await directus.request(readSingleton("company_details", {
-      fields: ["id", "phone", "email", "telegram_phone", "whatsapp_phone", "proprietor_name", "inn", "ogrnip"],
-    })).catch((cause: unknown) => {
+    ? await directus.request(readSingleton("company_details")).catch((cause: unknown) => {
       throw new Error("Failed to load company details. Run npm run directus:setup:company-details and check read permissions.", { cause });
     })
     : localContacts;
@@ -55,16 +58,22 @@ async function loadCompanyDetails() {
     throw new Error(`Invalid company details in fields: ${[...fields].join(", ")}.`);
   }
 
-  const { phone, email, telegram_phone, whatsapp_phone, proprietor_name, inn, ogrnip } = result.data;
+  const { company_name, logo, phone, email, telegram_phone, whatsapp_phone, proprietor_name, inn, ogrnip, operator_address } = result.data;
+  const identity = proprietor_name && inn && ogrnip ? { proprietorName: proprietor_name, inn, ogrnip } : undefined;
+  const privacyOperator: PrivacyOperator = {
+    email,
+    identity: identity && { ...identity, address: operator_address || undefined },
+  };
   return {
+    companyName: company_name || localContacts.company_name,
+    logoSrc: directus && logo ? getDirectusAssetUrl(getDirectusPublicUrl(directus.url), logo) : undefined,
     phone,
     phoneHref: `tel:${normalizePhone(phone)}`,
     email,
     emailHref: `mailto:${email}`,
     telegramUrl: `https://t.me/${normalizePhone(telegram_phone)}`,
     whatsappUrl: `https://wa.me/${normalizePhone(whatsapp_phone).slice(1)}`,
-    requisites: proprietor_name && inn && ogrnip
-      ? { proprietorName: proprietor_name, inn, ogrnip, isExample: false }
-      : exampleRequisites,
+    requisites: identity ? { ...identity, isExample: false } : exampleRequisites,
+    privacyOperator,
   };
 }

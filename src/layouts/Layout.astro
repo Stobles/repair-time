@@ -1,5 +1,6 @@
 ---
 import type { ComponentProps } from "astro/types";
+import companyLogo from "@/assets/CompanyLogo.svg?url&no-inline";
 import SEO from "@/shared/components/SEO.astro";
 import { baseHref } from "@/shared/lib/BasePath";
 import "@/shared/styles/global.css";
@@ -12,17 +13,17 @@ const { lang = "ru", ...seo } = Astro.props;
 ---
 
 <!doctype html>
-<html {lang} class="h-full w-full scroll-smooth">
+<html {lang} class="h-full w-full scroll-smooth max-sm:[&:has([data-site-hero])]:scroll-pt-16 sm:max-l:[&:has([data-site-hero])]:scroll-pt-28">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href={`${baseHref}favicon.svg`} />
-		<link rel="icon" href={`${baseHref}favicon.ico`} />
+		<link rel="icon" href={`${baseHref}favicon.ico`} sizes="16x16 32x32 48x48" />
+		<link rel="icon" type="image/svg+xml" href={companyLogo} sizes="any" />
 		<meta name="generator" content={Astro.generator} />
 		<SEO {...seo} />
 		<slot name="head" />
 	</head>
-	<body class="flex flex-col m-0 h-full">
+	<body class="flex flex-col m-0 min-h-full">
 		<slot />
 	</body>
 </html>

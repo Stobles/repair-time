@@ -39,7 +39,6 @@ function HeaderActions({
     const trigger = menuTrigger.current;
     if (!menuOpen || !trigger) return;
 
-    // The trigger is hidden by the header's desktop breakpoint.
     const observer = new ResizeObserver(() => {
       if (trigger.getClientRects().length === 0) setMenuOpen(false);
     });
@@ -67,13 +66,15 @@ function HeaderActions({
           firstLink.current.focus();
         }}
         onCloseAutoFocus={(event) => {
+          event.preventDefault();
           if (followingSectionLink.current) {
             followingSectionLink.current = false;
-            event.preventDefault();
-          } else if (menuTrigger.current?.getClientRects().length === 0) {
-            event.preventDefault();
-            desktopCallbackTrigger.current?.focus({ preventScroll: true });
+            return;
           }
+
+          const trigger = menuTrigger.current;
+          const focusTarget = trigger?.getClientRects().length ? trigger : desktopCallbackTrigger.current;
+          focusTarget?.focus({ preventScroll: true });
         }}
       >
         <SheetTitle className="sr-only">Меню</SheetTitle>
@@ -151,7 +152,7 @@ function HeaderActions({
           ref={desktopCallbackTrigger}
           size="small"
           leftIcon="calculator"
-          className="hidden sm:inline-flex sm:max-xl:min-h-9 sm:max-xl:rounded-md sm:max-xl:px-[14px] sm:max-xl:text-button-medium sm:max-xl:leading-4"
+          className="hidden l:inline-flex l:max-xl:min-h-9 l:max-xl:rounded-md l:max-xl:px-[14px] l:max-xl:text-button-medium l:max-xl:leading-4"
         >
           ОБРАТНЫЙ ЗВОНОК
         </Button>

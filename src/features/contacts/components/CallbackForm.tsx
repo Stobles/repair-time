@@ -1,20 +1,27 @@
 import { useId } from "react";
 import { Controller } from "react-hook-form";
+import { PrivacyDocumentLink } from "@/features/privacy/components/PrivacyDocumentLink";
 import { Button } from "@/shared/ui/Button";
 import { Checkbox } from "@/shared/ui/Checkbox";
-import { Field, FieldError, FieldLabel } from "@/shared/ui/Field";
+import { Field, FieldContent, FieldError, FieldLabel } from "@/shared/ui/Field";
 import { Input } from "@/shared/ui/Input";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Textarea } from "@/shared/ui/Textarea";
 import { useCallbackSubmission } from "../hooks/useCallbackSubmission";
 import type { CallbackFormProps } from "../types/callbackForm";
 
-function CallbackForm({ propertyTypes, submitUrl, available }: CallbackFormProps) {
+const consentLabelClass = "inline cursor-pointer text-desktop-body-extra-small text-inherit";
+
+function CallbackForm(props: CallbackFormProps) {
+  const { propertyTypes, submitUrl, available, privacy } = props;
   const id = useId();
-  const { control, register, errors, feedback, isSubmitting, onSubmit } = useCallbackSubmission({ propertyTypes, submitUrl, available });
+  const { control, register, errors, feedback, isSubmitting, onSubmit } = useCallbackSubmission(props);
   const nameErrorId = `${id}-name-error`;
   const phoneErrorId = `${id}-phone-error`;
   const messageErrorId = `${id}-message-error`;
+  const consentId = `${id}-consent`;
+  const consentLabelId = `${consentId}-label`;
+  const consentErrorId = `${id}-consent-error`;
 
   return (
     <form
@@ -108,7 +115,7 @@ function CallbackForm({ propertyTypes, submitUrl, available }: CallbackFormProps
             className="min-h-ui-checkbox-row"
           >
             <Checkbox
-              id={`${id}-consent`}
+              id={consentId}
               name={field.name}
               ref={field.ref}
               checked={field.value}
@@ -116,13 +123,24 @@ function CallbackForm({ propertyTypes, submitUrl, available }: CallbackFormProps
               onBlur={field.onBlur}
               required
               aria-invalid={fieldState.invalid}
+              aria-labelledby={consentLabelId}
+              aria-describedby={fieldState.invalid ? consentErrorId : undefined}
             />
-            <FieldLabel
-              htmlFor={`${id}-consent`}
-              className="block min-w-0 cursor-pointer text-desktop-body-extra-small text-text-tertiary group-data-[invalid=true]/field:text-error"
-            >
-              Согласен на обработку персональных данных для обратного звонка <span aria-hidden="true">*</span>
-            </FieldLabel>
+            <FieldContent>
+              <p id={consentLabelId} className="text-desktop-body-extra-small text-text-tertiary group-data-[invalid=true]/field:text-error">
+                <FieldLabel htmlFor={consentId} className={consentLabelClass}>Даю</FieldLabel>{" "}
+                <PrivacyDocumentLink
+                  kind="consent"
+                  operator={privacy.operator}
+                  href={`${privacy.rootHref}consent/`}
+                  label="согласие на обработку персональных данных"
+                />{" "}
+                <FieldLabel htmlFor={consentId} className={consentLabelClass}>
+                  для ответа на заявку. <span aria-hidden="true">*</span>
+                </FieldLabel>
+              </p>
+              <FieldError id={consentErrorId} errors={[fieldState.error]} />
+            </FieldContent>
           </Field>
         )}
       />
@@ -147,6 +165,12 @@ function CallbackForm({ propertyTypes, submitUrl, available }: CallbackFormProps
       >
         {feedback?.message}
       </output>
+      <PrivacyDocumentLink
+        kind="policy"
+        operator={privacy.operator}
+        href={`${privacy.rootHref}policy/`}
+        className="justify-self-start text-desktop-body-extra-small text-text-tertiary"
+      />
     </form>
   );
 }

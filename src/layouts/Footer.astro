@@ -1,9 +1,13 @@
 ---
+import { PrivacyDocumentLink } from "@/features/privacy/components/PrivacyDocumentLink";
+import type { PrivacyOperator } from "@/features/privacy/model/privacyDocuments";
 import Container from "@/shared/components/Container.astro";
+import { baseHref } from "@/shared/lib/BasePath";
 import Logo from "@/shared/ui/Logo.astro";
 
 interface Props {
   companyName: string;
+  logoSrc?: string;
   phone: string;
   phoneHref: string;
   email: string;
@@ -16,12 +20,11 @@ interface Props {
     ogrnip: string;
     isExample: boolean;
   };
-  privacyHref?: string;
+  privacyOperator: PrivacyOperator;
 }
 
-const { companyName, phone, phoneHref, email, emailHref, city, sections, requisites, privacyHref } = Astro.props;
+const { companyName, logoSrc, phone, phoneHref, email, emailHref, city, sections, requisites, privacyOperator } = Astro.props;
 const year = new Date().getFullYear();
-const policyHref = privacyHref?.trim();
 const linkClass = "ui-focus rounded-sm transition-colors hover:text-text-accent-dark";
 ---
 
@@ -29,7 +32,7 @@ const linkClass = "ui-focus rounded-sm transition-colors hover:text-text-accent-
   <Container class="py-24px l:py-32px">
     <div class="grid gap-24px wrap-anywhere sm:max-l:grid-cols-2 l:grid-cols-4 l:gap-x-32px">
       <div class="min-w-0 l:col-span-2">
-        <Logo {companyName} />
+        <Logo {companyName} {logoSrc} />
 
         <p class="mt-12px max-w-md text-desktop-body-small text-text-tertiary l:text-text-secondary">
           Генеральный подрядчик по капитальному ремонту, реконструкции и Fit-Out отделке коммерческой и элитной жилой недвижимости в Донецке и Мариуполе с 2012 года.
@@ -78,9 +81,15 @@ const linkClass = "ui-focus rounded-sm transition-colors hover:text-text-accent-
       </div>
     </div>
 
-    <div class="mt-24px flex flex-col gap-x-24px gap-y-8px border-t border-border-default pt-16px text-desktop-body-extra-small wrap-anywhere text-text-tertiary sm:flex-row sm:flex-wrap sm:items-center sm:justify-between l:mt-32px l:pt-24px">
+    <div class="mt-24px flex flex-col items-center gap-x-24px gap-y-8px border-t border-border-default pt-16px text-desktop-body-extra-small wrap-anywhere text-text-tertiary max-sm:text-center sm:flex-row sm:flex-wrap sm:justify-between l:mt-32px l:pt-24px">
       <p>© {year} «{companyName}»</p>
-      {policyHref && <a href={policyHref} class={linkClass}>Политика конфиденциальности</a>}
+      <PrivacyDocumentLink
+        client:visible={{ rootMargin: "200px" }}
+        kind="policy"
+        operator={privacyOperator}
+        href={`${baseHref}privacy/policy/`}
+        className="sm:text-right"
+      />
     </div>
   </Container>
 </footer>

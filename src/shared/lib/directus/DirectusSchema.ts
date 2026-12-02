@@ -27,6 +27,9 @@ interface DirectusCompanyDetails {
   proprietor_name: string | null;
   inn: string | null;
   ogrnip: string | null;
+  company_name?: string | null;
+  logo?: string | DirectusFile | null;
+  operator_address?: string | null;
 }
 
 type DirectusAboutSection = {
