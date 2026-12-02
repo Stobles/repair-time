@@ -1,0 +1,75 @@
+name: repair-time
+
+services:
+  astro:
+    image: ${ASTRO_IMAGE}
+    container_name: repair_time_astro
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+
+      DIRECTUS_URL: ${DIRECTUS_URL}
+      DIRECTUS_PUBLIC_URL: ${DIRECTUS_PUBLIC_URL}
+      DIRECTUS_TOKEN: ${DIRECTUS_TOKEN}
+      DIRECTUS_CALLBACK_TOKEN: ${DIRECTUS_CALLBACK_TOKEN}
+
+    depends_on:
+      - directus
+
+  directus:
+    image: directus/directus:11.17.4
+    container_name: directus
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8055:8055"
+
+    environment:
+      SECRET: ${DIRECTUS_SECRET}
+      PUBLIC_URL: ${DIRECTUS_PUBLIC_URL}
+
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+
+      DB_CLIENT: pg
+      DB_HOST: database
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - directus_uploads:/directus/uploads
+
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:16-alpine
+    container_name: directus_db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  directus_uploads:
+  postgres_data:

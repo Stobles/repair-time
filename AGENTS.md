@@ -43,6 +43,15 @@ on related tasks:
 - [Coding Guidelines](docs/coding-guidelines.md)
   — code style and implementation rules.
 
+## Deployment
+
+Before making changes related to Docker, Astro rendering,
+environment variables, Directus, CI/CD, or deployment,
+read `docs/deployment.md`.
+
+Follow the target production architecture described there.
+Preserve compatibility with local development.
+
 ## 5. General Rules
 
 - Follow the documented project architecture.

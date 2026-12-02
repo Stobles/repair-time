@@ -5,28 +5,45 @@ import react from "@astrojs/react";
 import node from "@astrojs/node";
 import tailwindcss from "@tailwindcss/vite";
 
-const site = "https://stobles.github.io";
+const site = "https://example.ru";
 
-// https://astro.build/config
 export default defineConfig({
+  output: "static",
+
   integrations: [react()],
+
   adapter: node({ mode: "standalone" }),
+
   site,
-  base: "/repair-time",
 
   security: {
     allowedDomains: [
       { hostname: "localhost", protocol: "http" },
       { hostname: "127.0.0.1", protocol: "http" },
       { hostname: new URL(site).hostname, protocol: "https" },
+      { hostname: `www.${new URL(site).hostname}`, protocol: "https" },
     ],
   },
 
   env: {
     schema: {
-      DIRECTUS_URL: envField.string({ context: "server", access: "secret", optional: true }),
-      DIRECTUS_TOKEN: envField.string({ context: "server", access: "secret", optional: true }),
-      DIRECTUS_CALLBACK_TOKEN: envField.string({ context: "server", access: "secret", optional: true }),
+      DIRECTUS_URL: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+
+      DIRECTUS_TOKEN: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+
+      DIRECTUS_CALLBACK_TOKEN: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
     },
   },
 
