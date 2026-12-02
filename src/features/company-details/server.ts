@@ -19,7 +19,6 @@ const companyDetailsSchema = z.object({
   proprietor_name: z.string().trim().nullish(),
   inn: optionalIdentifier(/^\d{12}$/),
   ogrnip: optionalIdentifier(/^\d{15}$/),
-  operator_address: z.string().trim().nullish(),
 });
 
 const exampleRequisites = {
@@ -58,11 +57,11 @@ async function loadCompanyDetails() {
     throw new Error(`Invalid company details in fields: ${[...fields].join(", ")}.`);
   }
 
-  const { company_name, logo, phone, email, telegram_phone, whatsapp_phone, proprietor_name, inn, ogrnip, operator_address } = result.data;
+  const { company_name, logo, phone, email, telegram_phone, whatsapp_phone, proprietor_name, inn, ogrnip } = result.data;
   const identity = proprietor_name && inn && ogrnip ? { proprietorName: proprietor_name, inn, ogrnip } : undefined;
   const privacyOperator: PrivacyOperator = {
     email,
-    identity: identity && { ...identity, address: operator_address || undefined },
+    identity,
   };
   return {
     companyName: company_name || localContacts.company_name,

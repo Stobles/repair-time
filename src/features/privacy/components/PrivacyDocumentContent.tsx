@@ -19,7 +19,7 @@ export function PrivacyDocumentContent({ kind, operator: { email, identity } }: 
 
   return (
     <div className="grid gap-16px text-desktop-body-regular text-text-secondary wrap-anywhere">
-      {!identity?.address && (
+      {!identity && (
         <p className="rounded-md border border-border-default bg-background-subtle p-12px text-text-primary">
           Проект документа. Перед публикацией необходимо заполнить сведения об операторе персональных данных.
         </p>
@@ -27,7 +27,6 @@ export function PrivacyDocumentContent({ kind, operator: { email, identity } }: 
       {identity && (
         <p>
           Оператор — {operatorName}, ИНН {identity.inn}, ОГРНИП {identity.ogrnip}.
-          {identity.address && <> Почтовый адрес: {identity.address}.</>}
         </p>
       )}
 

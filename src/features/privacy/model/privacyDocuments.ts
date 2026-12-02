@@ -17,6 +17,5 @@ export interface PrivacyOperator {
     proprietorName: string;
     inn: string;
     ogrnip: string;
-    address?: string;
   };
 }

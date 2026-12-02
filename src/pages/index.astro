@@ -18,11 +18,11 @@ import { getSectionVisibility } from "@/features/section-visibility/server";
 import sectionLabels, { type ToggleableSectionKey } from "@/shared/lib/directus/sectionLabels";
 
 const enabledSections = new Set(await getSectionVisibility());
-const companyCity = "г. Донецк";
+const companyCity = "г. Донецк, г. Мариуполь";
 const { companyName, logoSrc, phone, phoneHref, email, emailHref, whatsappUrl, telegramUrl, requisites, privacyOperator } =
   await getCompanyDetails(Astro.locals);
 const service = "Капитальный ремонт офисов и квартир";
-const description = `Капитальный ремонт квартир и офисов от компании «${companyName}». Консультация и расчёт стоимости ремонта.`;
+const description = `Капитальный ремонт квартир и офисов от компании «${companyName}» в Донецке и Мариуполе.`;
 const slides = enabledSections.has("hero") ? await Promise.all((await getHeroSlides()).map(prepareHeroSlide)) : [];
 const firstSlide = slides[0];
 const socialImage = await getHeroSocialImage(firstSlide);
