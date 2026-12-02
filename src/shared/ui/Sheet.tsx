@@ -24,7 +24,7 @@ function SheetOverlay({ className, ...props }: ComponentProps<typeof SheetPrimit
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-background-inverse/60 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0",
+        "fixed inset-0 z-50 bg-background-inverse/60 motion-safe:data-[state=open]:animate-sheet-overlay-enter motion-safe:data-[state=closed]:animate-sheet-overlay-exit",
         className,
       )}
       {...props}
@@ -33,10 +33,10 @@ function SheetOverlay({ className, ...props }: ComponentProps<typeof SheetPrimit
 }
 
 const sideClasses = {
-  top: "inset-x-0 top-0 border-b motion-safe:data-[state=open]:slide-in-from-top motion-safe:data-[state=closed]:slide-out-to-top",
-  right: "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm motion-safe:data-[state=open]:slide-in-from-right motion-safe:data-[state=closed]:slide-out-to-right",
-  bottom: "inset-x-0 bottom-0 border-t motion-safe:data-[state=open]:slide-in-from-bottom motion-safe:data-[state=closed]:slide-out-to-bottom",
-  left: "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm motion-safe:data-[state=open]:slide-in-from-left motion-safe:data-[state=closed]:slide-out-to-left",
+  top: "inset-x-0 top-0 border-b [--sheet-slide-y:-100%]",
+  right: "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm [--sheet-slide-x:100%]",
+  bottom: "inset-x-0 bottom-0 border-t [--sheet-slide-y:100%]",
+  left: "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm [--sheet-slide-x:-100%]",
 };
 
 interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.Content> {
@@ -62,7 +62,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col border-border-default bg-background-base text-text-primary shadow-lg outline-none motion-safe:duration-200 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=closed]:animate-out",
+          "fixed z-50 flex flex-col border-border-default bg-background-base text-text-primary shadow-lg outline-none motion-safe:data-[state=open]:animate-sheet-enter motion-safe:data-[state=closed]:animate-sheet-exit",
           sideClasses[side],
           className,
         )}
