@@ -3,7 +3,7 @@ import { useId, useRef, useState } from "react";
 import type { SwiperClass } from "swiper/react";
 import { Button } from "@/shared/ui/Button";
 import type { PortfolioProject } from "../model/PortfolioProjects";
-import { ProjectGalleryDialog } from "./ProjectGalleryDialog";
+import { ProjectGalleryLightbox } from "./ProjectGalleryLightbox";
 import { ProjectPhotoSlider } from "./ProjectPhotoSlider";
 
 interface ProjectGalleryProps {
@@ -123,7 +123,7 @@ export function ProjectGallery({ project }: ProjectGalleryProps) {
             >
               •
             </span>
-            <ProjectGalleryDialog
+            <ProjectGalleryLightbox
               project={project}
               activeIndex={activeIndex}
               onSelectPhoto={selectPhoto}
