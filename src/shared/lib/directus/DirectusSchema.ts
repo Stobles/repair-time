@@ -28,6 +28,7 @@ interface DirectusCompanyDetails {
   inn: string | null;
   ogrnip: string | null;
   company_name?: string | null;
+  site_description?: string | null;
   logo?: string | DirectusFile | null;
 }
 

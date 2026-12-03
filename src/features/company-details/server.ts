@@ -11,6 +11,7 @@ const phoneSchema = z.string().trim()
 const optionalIdentifier = (pattern: RegExp) => z.string().regex(pattern).or(z.literal("")).nullish();
 const companyDetailsSchema = z.object({
   company_name: z.string().trim().nullish(),
+  site_description: z.string().trim().nullish(),
   logo: z.uuid().nullish(),
   phone: phoneSchema,
   email: z.string().trim().pipe(z.email()),
@@ -57,7 +58,7 @@ async function loadCompanyDetails() {
     throw new Error(`Invalid company details in fields: ${[...fields].join(", ")}.`);
   }
 
-  const { company_name, logo, phone, email, telegram_phone, whatsapp_phone, proprietor_name, inn, ogrnip } = result.data;
+  const { company_name, site_description, logo, phone, email, telegram_phone, whatsapp_phone, proprietor_name, inn, ogrnip } = result.data;
   const identity = proprietor_name && inn && ogrnip ? { proprietorName: proprietor_name, inn, ogrnip } : undefined;
   const privacyOperator: PrivacyOperator = {
     email,
@@ -65,6 +66,7 @@ async function loadCompanyDetails() {
   };
   return {
     companyName: company_name || localContacts.company_name,
+    siteDescription: site_description || undefined,
     logoSrc: directus && logo ? getDirectusAssetUrl(getDirectusPublicUrl(directus.url), logo) : undefined,
     phone,
     phoneHref: `tel:${normalizePhone(phone)}`,

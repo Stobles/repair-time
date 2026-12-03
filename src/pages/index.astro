@@ -20,10 +20,10 @@ import sectionLabels, { type ToggleableSectionKey } from "@/shared/lib/directus/
 
 const enabledSections = new Set(await getSectionVisibility());
 const companyCity = "г. Донецк, г. Мариуполь";
-const { companyName, logoSrc, phone, phoneHref, email, emailHref, whatsappUrl, telegramUrl, requisites, privacyOperator } =
+const { companyName, siteDescription, logoSrc, phone, phoneHref, email, emailHref, whatsappUrl, telegramUrl, requisites, privacyOperator } =
   await getCompanyDetails(Astro.locals);
 const service = "Капитальный ремонт офисов и квартир";
-const description = `Капитальный ремонт квартир и офисов от компании «${companyName}» в Донецке и Мариуполе.`;
+const description = siteDescription ?? `Капитальный ремонт квартир и офисов от компании «${companyName}» в Донецке и Мариуполе.`;
 const slides = enabledSections.has("hero") ? await Promise.all((await getHeroSlides()).map(prepareHeroSlide)) : [];
 const firstSlide = slides[0];
 const socialImage = await getHeroSocialImage(firstSlide);
@@ -106,6 +106,6 @@ const visibleSections = sectionOrder.filter((key) => enabledSections.has(key)).m
     />
   </main>
 
-  <Footer {companyName} {logoSrc} {phone} {phoneHref} {email} {emailHref} city={companyCity} sections={navLinks} {requisites} {privacyOperator} />
+  <Footer {companyName} {siteDescription} {logoSrc} {phone} {phoneHref} {email} {emailHref} city={companyCity} sections={navLinks} {requisites} {privacyOperator} />
   <Toaster client:idle />
 </Layout>
