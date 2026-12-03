@@ -7,7 +7,7 @@ export function RequestCallButton({ contact, form }: CallbackDialogData) {
       <Button
         size="large"
         leftIcon="phone"
-        className="min-h-13 w-full gap-8px px-5 py-16px text-center font-manrope text-sm/5 font-bold whitespace-normal shadow-md max-sm:rounded-md max-sm:tracking-[0.01em] max-l:h-auto! sm:max-l:min-h-12 sm:max-l:w-auto sm:max-l:rounded-lg sm:max-l:px-24px sm:max-l:py-3.5 sm:max-l:shadow-background-accent/20 sm:max-l:[&>span]:size-4 l:h-ui-button-large l:min-h-ui-button-large l:w-fit l:max-w-full l:rounded-ui-control l:gap-ui-inset l:text-button-large l:shadow-none l:max-[1080px]:px-16px min-[1080px]:max-[1281px]:min-h-14 min-[1080px]:max-[1281px]:px-32px min-[1281px]:px-ui-wide-inset"
+        className="min-h-13 w-full gap-8px px-5 py-16px text-center font-manrope text-sm/5 font-bold whitespace-normal shadow-md max-sm:rounded-md max-sm:tracking-[0.01em] max-sm:h-auto! hero-tablet:h-auto! hero-tablet:min-h-12 hero-tablet:w-auto hero-tablet:rounded-lg hero-tablet:px-24px hero-tablet:py-3.5 hero-tablet:shadow-background-accent/20 hero-tablet:[&>span]:size-4 hero-desktop:h-ui-button-large hero-desktop:w-fit hero-desktop:max-w-full hero-desktop:rounded-ui-control hero-desktop:gap-ui-inset hero-desktop:text-button-large hero-desktop:shadow-none hero-desktop:max-[1080px]:min-h-ui-button-large hero-desktop:max-[1080px]:px-16px min-[1080px]:max-[1281px]:min-h-14 min-[1080px]:max-[1281px]:px-32px min-[1281px]:min-h-ui-button-large min-[1281px]:px-ui-wide-inset"
       >
         ЗАКАЗАТЬ ЗВОНОК
       </Button>

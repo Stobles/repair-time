@@ -1,5 +1,5 @@
 import { ChevronRight, Menu } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { CallbackDialog, type CallbackDialogData } from "@/features/contacts";
 import { Button } from "@/shared/ui/Button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/shared/ui/Sheet";
@@ -31,7 +31,7 @@ function HeaderActions({
   const firstLink = useRef<HTMLAnchorElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const desktopCallbackTrigger = useRef<HTMLButtonElement>(null);
-  const followingSectionLink = useRef(false);
+  const sectionLinkTarget = useRef<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const contact = { phone, phoneHref, telegramUrl };
 
@@ -45,6 +45,13 @@ function HeaderActions({
     observer.observe(trigger);
     return () => observer.disconnect();
   }, [menuOpen]);
+
+  function markSectionLink(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    const followsLink = !event.defaultPrevented && event.button === 0 &&
+      !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+    sectionLinkTarget.current = followsLink ? id : null;
+    return followsLink;
+  }
 
   const menu = (
     <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -67,8 +74,10 @@ function HeaderActions({
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          if (followingSectionLink.current) {
-            followingSectionLink.current = false;
+          if (sectionLinkTarget.current) {
+            const target = document.getElementById(sectionLinkTarget.current);
+            sectionLinkTarget.current = null;
+            target?.focus({ preventScroll: true });
             return;
           }
 
@@ -90,9 +99,7 @@ function HeaderActions({
                         <a
                           ref={index === 0 ? firstLink : undefined}
                           href={`#${id}`}
-                          onClick={(event) => {
-                            followingSectionLink.current = !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
-                          }}
+                          onClick={(event) => { markSectionLink(event, id); }}
                           className="ui-focus flex min-h-48px items-center justify-between gap-8px rounded-sm py-12px text-tablet-title-large text-text-primary hover:text-text-accent-dark"
                         >
                           {label}
@@ -108,7 +115,13 @@ function HeaderActions({
               </nav>
             )}
             <div className="grid gap-16px pt-32px pb-24px">
-              <CallbackDialog contact={contact} form={form}>
+              <CallbackDialog
+                contact={contact}
+                form={form}
+                onFormLinkClick={(event) => {
+                  if (markSectionLink(event, "contacts")) setMenuOpen(false);
+                }}
+              >
                 <Button size="medium" rightIcon className="min-h-48px w-full">
                   Рассчитать стоимость
                 </Button>

@@ -1,5 +1,6 @@
 import { MessageSquareText } from "lucide-react";
-import { lazy, Suspense, type ReactElement } from "react";
+import { cloneElement, lazy, Suspense, useSyncExternalStore, type MouseEventHandler, type ReactElement } from "react";
+import type { ButtonProps } from "@/shared/ui/Button";
 import { DialogWithTrigger } from "@/shared/ui/Dialog";
 import type { CallbackDialogData } from "../types/callbackForm";
 
@@ -16,10 +17,25 @@ const CallbackForm = lazy(() => import("./CallbackForm").then(
   () => ({ default: CallbackFormUnavailable }),
 ));
 
+const mobileCallbackMedia = "(max-width: 640px)";
+
+function subscribeToCallbackViewport(onChange: () => void) {
+  const media = window.matchMedia(mobileCallbackMedia);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function isCallbackLinkViewport() {
+  return window.matchMedia(mobileCallbackMedia).matches;
+}
+
+const renderCallbackLinkOnServer = () => true;
+
 interface CallbackDialogProps extends CallbackDialogData {
   title?: string;
   description?: string;
-  children: ReactElement;
+  children: ReactElement<ButtonProps>;
+  onFormLinkClick?: MouseEventHandler<HTMLAnchorElement>;
 }
 
 export function CallbackDialog({
@@ -28,7 +44,22 @@ export function CallbackDialog({
   contact,
   form,
   children,
+  onFormLinkClick,
 }: CallbackDialogProps) {
+  const showFormLink = useSyncExternalStore(
+    subscribeToCallbackViewport,
+    isCallbackLinkViewport,
+    renderCallbackLinkOnServer,
+  );
+
+  if (showFormLink) {
+    return cloneElement(children, {
+      href: "#contacts",
+      ref: null,
+      onClick: onFormLinkClick,
+    });
+  }
+
   return (
     <DialogWithTrigger title={title} description={description} content={
       <>

@@ -13,7 +13,7 @@ interface ResponsiveImageOptions {
   mobileImageFit?: ImageFit;
   imagePosition?: ImagePosition;
   mobileImagePosition?: ImagePosition;
-  tabletContainMaxAspectRatio?: number;
+  tabletContain?: { maxAspectRatio: number; className: string };
 }
 
 const positionClasses = {
@@ -44,20 +44,21 @@ export function getResponsiveImageClasses({
   mobileImageFit = imageFit,
   imagePosition = "center",
   mobileImagePosition = imagePosition,
-  tabletContainMaxAspectRatio,
+  tabletContain,
 }: ResponsiveImageOptions): string {
   const imageAspectRatio = getImageAspectRatio(image);
   const mobileAspectRatio = getImageAspectRatio(mobileImage);
   const containMain = shouldContain(imageFit, imageAspectRatio);
-  const containOnTablet = !containMain && imageFit === "auto" &&
-    imageAspectRatio !== undefined && tabletContainMaxAspectRatio !== undefined &&
-    imageAspectRatio <= tabletContainMaxAspectRatio;
+  const containOnTablet = tabletContain && !containMain && imageFit === "auto" &&
+    imageAspectRatio !== undefined && imageAspectRatio <= tabletContain.maxAspectRatio
+    ? tabletContain.className
+    : undefined;
 
   return [
     "object-cover",
     shouldContain(mobileImageFit, mobileAspectRatio) && "max-sm:object-contain",
     containMain && "sm:object-contain",
-    containOnTablet && "sm:max-l:object-contain",
+    containOnTablet,
     positionClasses[imagePosition]?.main,
     positionClasses[mobileImagePosition]?.mobile,
   ].filter(Boolean).join(" ");

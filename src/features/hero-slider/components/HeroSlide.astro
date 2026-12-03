@@ -10,35 +10,38 @@ interface Props {
 
 const { slide, initial } = Astro.props;
 const { badge, title, description, mainImage: main, mobileSource: mobile, alt } = slide;
-const imageClasses = getResponsiveImageClasses({ ...slide, tabletContainMaxAspectRatio: 4 / 3 });
+const imageClasses = getResponsiveImageClasses({
+  ...slide,
+  tabletContain: { maxAspectRatio: 4 / 3, className: "hero-tablet:object-contain" },
+});
 ---
 
 <div
-  class="swiper-slide grid w-full shrink-0 grid-rows-[1fr_auto] gap-5 backface-hidden sm:max-l:gap-[11px] l:grid-cols-12 l:grid-rows-1 l:gap-0"
+  class="swiper-slide grid w-full shrink-0 grid-rows-[1fr_auto] gap-5 backface-hidden hero-tablet:gap-[11px] hero-desktop:grid-cols-12 hero-desktop:grid-rows-1 hero-desktop:gap-0"
   inert={!initial}
 >
-  <div class="flex min-w-0 flex-col items-start gap-12px sm:max-l:gap-[11px] l:col-span-5 l:gap-24px l:px-32px l:pt-48px l:pb-13 xl:px-48px">
+  <div class="flex min-w-0 flex-col items-start gap-12px hero-tablet:gap-[11px] hero-desktop:col-span-5 hero-desktop:gap-24px hero-desktop:max-xl:px-32px hero-desktop:pt-48px hero-desktop:pb-13 xl:px-48px">
     {badge && (
       <Badge variant="light" class="max-w-full pl-3.5 text-desktop-caption-semi-bold">
         {badge}
       </Badge>
     )}
 
-    <div class="grid w-full gap-12px sm:max-l:gap-[11px] sm:max-l:pt-[5px] l:gap-16px">
-      <h2 class="text-mobile-h1 text-text-primary sm:max-l:text-tablet-h1 l:text-desktop-h1">
+    <div class="grid w-full gap-12px hero-tablet:gap-[11px] hero-tablet:pt-[5px] hero-desktop:gap-16px">
+      <h2 class="text-mobile-h1 text-text-primary hero-tablet:text-tablet-h1 hero-desktop:text-desktop-h1">
         {title}
       </h2>
-      <p class="text-tablet-body-large whitespace-pre-line text-text-tertiary l:text-desktop-body-large">
+      <p class="text-tablet-body-large whitespace-pre-line text-text-tertiary hero-desktop:text-desktop-body-large">
         {description}
       </p>
     </div>
 
-    <div class="mt-auto w-full pt-2 sm:max-l:pt-[9px] l:pt-0">
+    <div class="mt-auto w-full pt-2 hero-tablet:pt-[9px] hero-desktop:pt-0">
       <slot name="action" />
     </div>
   </div>
 
-  <div class="relative min-w-0 overflow-hidden bg-background-inverse max-sm:aspect-[4/3] max-sm:rounded-md sm:max-l:h-[337px] sm:max-l:rounded-xl sm:max-l:border sm:max-l:border-border-default sm:max-l:shadow-lg l:col-span-7 l:min-h-[640px]">
+  <div class="relative min-w-0 overflow-hidden bg-background-inverse max-sm:aspect-[4/3] max-sm:rounded-md hero-tablet:h-[370px] hero-tablet:rounded-xl hero-tablet:border hero-tablet:border-border-default hero-tablet:shadow-lg hero-desktop:col-span-7 hero-desktop:min-h-[640px]">
     <picture>
       {mobile && (
         <source
@@ -63,7 +66,7 @@ const imageClasses = getResponsiveImageClasses({ ...slide, tabletContainMaxAspec
       />
     </picture>
     <div
-      class="pointer-events-none absolute inset-0 hidden bg-linear-to-t from-background-inverse/40 via-transparent to-black/10 l:block"
+      class="pointer-events-none absolute inset-0 hidden bg-linear-to-t from-background-inverse/40 via-transparent to-black/10 hero-desktop:block"
     ></div>
   </div>
 </div>

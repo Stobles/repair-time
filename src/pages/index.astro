@@ -1,5 +1,6 @@
 ---
 import { section } from "@/shared/lib/utils/section";
+import { Toaster } from "@/shared/ui/Sonner";
 import AboutCompany from "@/sections/About/AboutCompany.astro";
 import Contacts from "@/sections/Contacts/Contacts.astro";
 import Layout from "@/layouts/Layout.astro";
@@ -106,4 +107,5 @@ const visibleSections = sectionOrder.filter((key) => enabledSections.has(key)).m
   </main>
 
   <Footer {companyName} {logoSrc} {phone} {phoneHref} {email} {emailHref} city={companyCity} sections={navLinks} {requisites} {privacyOperator} />
+  <Toaster client:idle />
 </Layout>

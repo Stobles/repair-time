@@ -9,6 +9,8 @@
 @layer theme, base, components, utilities;
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant hero-tablet (@media (40rem <= width <= 1024px));
+@custom-variant hero-desktop (@media (width > 1024px));
 
 @theme {
   --animate-sheet-enter: sheet-enter 200ms ease;

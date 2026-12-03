@@ -5,7 +5,7 @@ import type { HeroSlide } from "../types/heroSlide";
 
 const mobileMedia = "(width < 40rem)";
 const mobileSizes = "calc(100vw - 40px)";
-const mainSizes = `(min-width: 80rem) 690px, (min-width: 1024px) calc((100vw - 96px) * 7 / 12), (min-width: 40rem) calc(100vw - 48px), ${mobileSizes}`;
+const mainSizes = `(min-width: 80rem) 690px, (width > 1024px) calc((100vw - 96px) * 7 / 12), (min-width: 40rem) min(683px, 100vw - 48px), ${mobileSizes}`;
 
 export async function prepareHeroSlide(slide: HeroSlide) {
   const [main, mobile] = await Promise.all([

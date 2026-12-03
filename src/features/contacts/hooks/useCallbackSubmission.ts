@@ -1,15 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { callbackFormSchema, type CallbackFormValues } from "../model/CallbackFormSchema";
 import type { CallbackFormProps, CallbackResult } from "../types/callbackForm";
 
 const failedMessage = "Не удалось отправить заявку. Попробуйте ещё раз или свяжитесь с нами напрямую.";
+const unavailablePropertyMessage = "Этот тип объекта больше недоступен. Выберите другой.";
+const errorToastOptions = { duration: 7000 };
 
 export function useCallbackSubmission({ propertyTypes, submitUrl, available }: CallbackFormProps) {
   const pending = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<{ message: string; error: boolean }>();
   const { control, register, handleSubmit, reset, setError, setFocus, formState: { errors } } = useForm<CallbackFormValues>({
     resolver: zodResolver(callbackFormSchema),
     defaultValues: {
@@ -26,7 +28,6 @@ export function useCallbackSubmission({ propertyTypes, submitUrl, available }: C
 
     pending.current = true;
     setIsSubmitting(true);
-    setFeedback(undefined);
     try {
       const { property, consent, ...fields } = values;
       const body = new URLSearchParams({ ...fields, consent: String(consent) });
@@ -40,27 +41,28 @@ export function useCallbackSubmission({ propertyTypes, submitUrl, available }: C
       const result: CallbackResult = await response.json();
       if (response.ok && result.ok) {
         reset();
-        setFeedback({ message: "Заявка отправлена. Мы свяжемся с вами.", error: false });
+        toast.success("Заявка отправлена. Мы свяжемся с вами.");
         return;
       }
 
       if (!result.ok && result.code === "property_unavailable") {
         if (propertyTypes.length > 0) {
-          setError("property", { type: "server", message: "Этот тип объекта больше недоступен. Выберите другой." });
+          setError("property", { type: "server", message: unavailablePropertyMessage });
           setFocus("property");
+          toast.error(unavailablePropertyMessage, errorToastOptions);
         } else {
-          setFeedback({ message: "Обновите страницу и выберите тип объекта.", error: true });
+          toast.error("Обновите страницу и выберите тип объекта.", errorToastOptions);
         }
         return;
       }
-      setFeedback({ message: failedMessage, error: true });
+      toast.error(failedMessage, errorToastOptions);
     } catch {
-      setFeedback({ message: failedMessage, error: true });
+      toast.error(failedMessage, errorToastOptions);
     } finally {
       pending.current = false;
       setIsSubmitting(false);
     }
-  }, () => setFeedback(undefined));
+  });
 
-  return { control, register, errors, feedback, isSubmitting, onSubmit };
+  return { control, register, errors, isSubmitting, onSubmit };
 }

@@ -15,7 +15,7 @@ const consentLabelClass = "inline cursor-pointer text-desktop-body-extra-small t
 function CallbackForm(props: CallbackFormProps) {
   const { propertyTypes, submitUrl, available, privacy } = props;
   const id = useId();
-  const { control, register, errors, feedback, isSubmitting, onSubmit } = useCallbackSubmission(props);
+  const { control, register, errors, isSubmitting, onSubmit } = useCallbackSubmission(props);
   const nameErrorId = `${id}-name-error`;
   const phoneErrorId = `${id}-phone-error`;
   const messageErrorId = `${id}-message-error`;
@@ -159,12 +159,6 @@ function CallbackForm(props: CallbackFormProps) {
           Отправка через сайт пока недоступна. Позвоните нам или напишите в Telegram.
         </p>
       )}
-      <output
-        role="status"
-        className={`empty:sr-only text-desktop-body-medium ${feedback?.error ? "text-error" : "text-text-primary"}`}
-      >
-        {feedback?.message}
-      </output>
       <PrivacyDocumentLink
         kind="policy"
         operator={privacy.operator}
