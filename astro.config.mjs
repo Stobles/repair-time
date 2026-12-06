@@ -39,7 +39,7 @@ export default defineConfig({
   integrations: [
     react(),
     directusImages,
-    sitemap({ filter: (page) => !/^\/ui-kit\/?$/.test(new URL(page).pathname) }),
+    sitemap({ filter: (page) => page === site }),
   ],
 
   adapter: node({ mode: "standalone" }),

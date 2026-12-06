@@ -19,11 +19,11 @@ import { getSectionVisibility } from "@/features/section-visibility/server";
 import sectionLabels, { type ToggleableSectionKey } from "@/shared/lib/directus/sectionLabels";
 
 const enabledSections = new Set(await getSectionVisibility());
-const companyCity = "г. Донецк, г. Мариуполь";
+const serviceCities = ["Донецк", "Мариуполь"];
+const companyCity = serviceCities.map((city) => `г. ${city}`).join(", ");
 const { companyName, siteDescription, logoSrc, phone, phoneHref, email, emailHref, whatsappUrl, telegramUrl, requisites, privacyOperator } =
   await getCompanyDetails(Astro.locals);
-const service = "Капитальный ремонт офисов и квартир";
-const description = siteDescription ?? `Капитальный ремонт квартир и офисов от компании «${companyName}» в Донецке и Мариуполе.`;
+const service = "Ремонт квартир и офисов в Донецке и Мариуполе";
 const slides = enabledSections.has("hero") ? await Promise.all((await getHeroSlides()).map(prepareHeroSlide)) : [];
 const firstSlide = slides[0];
 const socialImage = await getHeroSocialImage(firstSlide);
@@ -32,14 +32,20 @@ const preloads = firstSlide
   : [];
 const structuredData = Astro.site && {
   "@context": "https://schema.org",
-  "@type": "HomeAndConstructionBusiness",
-  "@id": new URL("#business", Astro.site).href,
-  name: companyName,
-  description,
-  url: Astro.site.href,
-  telephone: phoneHref.slice("tel:".length),
-  email,
-  image: new URL(socialImage.src, Astro.site).href,
+  "@graph": [
+    { "@type": "WebSite", name: companyName, url: Astro.site.href },
+    {
+      "@type": "HomeAndConstructionBusiness",
+      "@id": new URL("#business", Astro.site).href,
+      name: companyName,
+      description: siteDescription,
+      url: Astro.site.href,
+      telephone: phoneHref.slice("tel:".length),
+      email,
+      image: new URL(socialImage.src, Astro.site).href,
+      areaServed: serviceCities.map((name) => ({ "@type": "City", name })),
+    },
+  ],
 };
 const navIds = ["portfolio", "about", "reviews", "faq", "contacts"] as const;
 const visibleNavIds = navIds.filter((id) => id === "contacts" || enabledSections.has(id));
@@ -69,7 +75,7 @@ const sectionOrder = ["hero", "portfolio", "about", "why_choose_us", "work_proce
 const visibleSections = sectionOrder.filter((key) => enabledSections.has(key)).map((key) => sections[key]);
 ---
 
-<Layout title={`${service} · ${companyName}`} {description} siteName={companyName} locale="ru_RU" {socialImage} {structuredData}>
+<Layout title={`${service} | ${companyName}`} description={siteDescription} robots="index, follow" siteName={companyName} locale="ru_RU" {socialImage} {structuredData}>
   <Fragment slot="head">
     {preloads.map(({ src, srcset, sizes, media }) => (
       <link rel="preload" as="image" fetchpriority="high" {media}

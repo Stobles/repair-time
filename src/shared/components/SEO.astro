@@ -14,7 +14,7 @@ interface Props {
   structuredData?: Record<string, unknown>;
 }
 
-const { title, description, robots = "index, follow", siteName, locale, socialImage, structuredData } = Astro.props;
+const { title, description, robots = "noindex, follow", siteName, locale, socialImage, structuredData } = Astro.props;
 const site = Astro.site;
 const canonical = site && new URL(Astro.url.pathname, site);
 const imageUrl = socialImage && site && new URL(socialImage.src, site);

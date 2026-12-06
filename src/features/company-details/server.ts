@@ -66,7 +66,7 @@ async function loadCompanyDetails() {
   };
   return {
     companyName: company_name || localContacts.company_name,
-    siteDescription: site_description || undefined,
+    siteDescription: site_description || localContacts.site_description,
     logoSrc: directus && logo ? getDirectusAssetUrl(getDirectusPublicUrl(directus.url), logo) : undefined,
     phone,
     phoneHref: `tel:${normalizePhone(phone)}`,

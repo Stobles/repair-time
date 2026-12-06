@@ -7,7 +7,7 @@ import Logo from "@/shared/ui/Logo.astro";
 
 interface Props {
   companyName: string;
-  siteDescription?: string;
+  siteDescription: string;
   logoSrc?: string;
   phone: string;
   phoneHref: string;
@@ -25,8 +25,6 @@ interface Props {
 }
 
 const { companyName, siteDescription, logoSrc, phone, phoneHref, email, emailHref, city, sections, requisites, privacyOperator } = Astro.props;
-const description = siteDescription ??
-  "Генеральный подрядчик по капитальному ремонту, реконструкции и Fit-Out отделке коммерческой и элитной жилой недвижимости в Донецке и Мариуполе с 2012 года.";
 const year = new Date().getFullYear();
 const linkClass = "ui-focus rounded-sm transition-colors hover:text-text-accent-dark";
 ---
@@ -38,7 +36,7 @@ const linkClass = "ui-focus rounded-sm transition-colors hover:text-text-accent-
         <Logo {companyName} {logoSrc} />
 
         <p class="mt-12px max-w-md text-desktop-body-small text-text-tertiary l:text-text-secondary">
-          {description}
+          {siteDescription}
         </p>
 
         <section id="company-details" tabindex="-1" aria-labelledby="footer-requisites" class="mt-16px max-w-md">
