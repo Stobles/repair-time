@@ -6,8 +6,14 @@ import node from "@astrojs/node";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { loadEnv } from "vite";
+import { createDirectusAssetFetch } from "./src/shared/lib/directus/retryAssetDownloads.mjs";
 
 const site = "https://vremya-remont.ru/";
+
+/** @type {URL | undefined} */
+let directusAssetsUrl;
+/** @type {(() => void) | undefined} */
+let restoreBuildFetch;
 
 /** @type {import("astro").AstroIntegration} */
 const directusImages = {
@@ -16,19 +22,35 @@ const directusImages = {
     "astro:config:setup": ({ config, command, updateConfig }) => {
       const mode = config.vite.mode ?? (command === "dev" ? "development" : "production");
       const directusUrl = loadEnv(mode, config.vite.envDir ?? ".", "DIRECTUS_URL").DIRECTUS_URL?.trim();
-      if (!directusUrl) return;
+      directusAssetsUrl = directusUrl ? new URL(directusUrl) : undefined;
+      if (!directusAssetsUrl) return;
 
-      const directus = new URL(directusUrl);
+      directusAssetsUrl.pathname = `${directusAssetsUrl.pathname.replace(/\/$/, "")}/assets/`;
       updateConfig({
         image: {
           remotePatterns: [{
-            protocol: directus.protocol.slice(0, -1),
-            hostname: directus.hostname,
-            port: directus.port,
-            pathname: `${directus.pathname.replace(/\/$/, "")}/assets/*`,
+            protocol: directusAssetsUrl.protocol.slice(0, -1),
+            hostname: directusAssetsUrl.hostname,
+            port: directusAssetsUrl.port,
+            pathname: `${directusAssetsUrl.pathname}*`,
           }],
         },
       });
+    },
+    "astro:build:start": ({ logger }) => {
+      if (!directusAssetsUrl) return;
+
+      // Astro's static image optimizer downloads originals through global fetch.
+      const originalFetch = globalThis.fetch;
+      const assetFetch = createDirectusAssetFetch(originalFetch, directusAssetsUrl, logger);
+      globalThis.fetch = assetFetch;
+      restoreBuildFetch = () => {
+        if (globalThis.fetch === assetFetch) globalThis.fetch = originalFetch;
+      };
+    },
+    "astro:build:done": () => {
+      restoreBuildFetch?.();
+      restoreBuildFetch = undefined;
     },
   },
 };
