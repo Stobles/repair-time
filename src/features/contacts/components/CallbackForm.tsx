@@ -16,6 +16,7 @@ function CallbackForm(props: CallbackFormProps) {
   const { propertyTypes, submitUrl, available, privacy } = props;
   const id = useId();
   const { control, register, errors, isSubmitting, onSubmit } = useCallbackSubmission(props);
+  const unavailableId = `${id}-unavailable`;
   const nameErrorId = `${id}-name-error`;
   const phoneErrorId = `${id}-phone-error`;
   const messageErrorId = `${id}-message-error`;
@@ -31,8 +32,14 @@ function CallbackForm(props: CallbackFormProps) {
       noValidate
       onSubmit={onSubmit}
       aria-label="Заявка на замер и расчет сметы"
+      aria-describedby={available ? undefined : unavailableId}
       className="grid min-w-0 gap-16px bg-background-base text-text-primary"
     >
+      {!available && (
+        <p id={unavailableId} className="text-desktop-body-medium text-text-secondary">
+          Отправка через сайт пока недоступна. Позвоните нам или напишите в Telegram.
+        </p>
+      )}
       <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-16px">
         <Field data-invalid={Boolean(errors.name) || undefined}>
           <FieldLabel htmlFor={`${id}-name`}>
@@ -43,6 +50,7 @@ function CallbackForm(props: CallbackFormProps) {
             id={`${id}-name`}
             placeholder="Константин"
             autoComplete="name"
+            disabled={!available}
             required
             aria-invalid={Boolean(errors.name) || undefined}
             aria-describedby={errors.name ? nameErrorId : undefined}
@@ -60,6 +68,7 @@ function CallbackForm(props: CallbackFormProps) {
             type="tel"
             placeholder="+7 (___) ___-__-__"
             autoComplete="tel"
+            disabled={!available}
             required
             aria-invalid={Boolean(errors.phone) || undefined}
             aria-describedby={errors.phone ? phoneErrorId : undefined}
@@ -78,6 +87,7 @@ function CallbackForm(props: CallbackFormProps) {
               label="ТИП ОБЪЕКТА"
               options={propertyTypes}
               placeholder="Выберите тип объекта"
+              disabled={!available}
               required
               name={field.name}
               value={field.value ?? ""}
@@ -98,6 +108,7 @@ function CallbackForm(props: CallbackFormProps) {
           {...register("message")}
           id={`${id}-message`}
           placeholder="Укажите адрес, площадь или пожелания к ремонту"
+          disabled={!available}
           required
           aria-invalid={Boolean(errors.message) || undefined}
           aria-describedby={errors.message ? messageErrorId : undefined}
@@ -121,6 +132,7 @@ function CallbackForm(props: CallbackFormProps) {
               checked={field.value}
               onCheckedChange={(checked) => field.onChange(checked === true)}
               onBlur={field.onBlur}
+              disabled={!available}
               required
               aria-invalid={fieldState.invalid}
               aria-labelledby={consentLabelId}
@@ -154,11 +166,6 @@ function CallbackForm(props: CallbackFormProps) {
       >
         {isSubmitting ? "ОТПРАВЛЯЕМ ЗАЯВКУ…" : "ОБСУДИТЬ ПОХОЖИЙ ПРОЕКТ"}
       </Button>
-      {!available && (
-        <p className="text-desktop-body-medium text-text-secondary">
-          Отправка через сайт пока недоступна. Позвоните нам или напишите в Telegram.
-        </p>
-      )}
       <PrivacyDocumentLink
         kind="policy"
         operator={privacy.operator}

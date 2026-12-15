@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { callbackFormSchema, type CallbackFormValues } from "../model/CallbackFormSchema";
@@ -23,8 +23,8 @@ export function useCallbackSubmission({ propertyTypes, submitUrl, available }: C
     },
   });
 
-  const onSubmit = handleSubmit(async (values) => {
-    if (!available || pending.current) return;
+  const submit = handleSubmit(async (values) => {
+    if (pending.current) return;
 
     pending.current = true;
     setIsSubmitting(true);
@@ -64,5 +64,6 @@ export function useCallbackSubmission({ propertyTypes, submitUrl, available }: C
     }
   });
 
+  const onSubmit: ComponentProps<"form">["onSubmit"] = available ? submit : (event) => event.preventDefault();
   return { control, register, errors, isSubmitting, onSubmit };
 }

@@ -1,5 +1,5 @@
 import { MessageSquareText } from "lucide-react";
-import { cloneElement, lazy, Suspense, useSyncExternalStore, type MouseEventHandler, type ReactElement, type Ref } from "react";
+import { cloneElement, lazy, Suspense, useSyncExternalStore, type MouseEventHandler, type ReactElement } from "react";
 import type { ButtonProps } from "@/shared/ui/Button";
 import { DialogWithTrigger } from "@/shared/ui/Dialog";
 import type { CallbackDialogData } from "../types/callbackForm";
@@ -36,7 +36,6 @@ interface CallbackDialogProps extends CallbackDialogData {
   description?: string;
   children: ReactElement<ButtonProps>;
   onFormLinkClick?: MouseEventHandler<HTMLAnchorElement>;
-  formLinkRef?: Ref<HTMLAnchorElement>;
 }
 
 export function CallbackDialog({
@@ -46,7 +45,6 @@ export function CallbackDialog({
   form,
   children,
   onFormLinkClick,
-  formLinkRef,
 }: CallbackDialogProps) {
   const showFormLink = useSyncExternalStore(
     subscribeToCallbackViewport,
@@ -54,10 +52,10 @@ export function CallbackDialog({
     renderCallbackLinkOnServer,
   );
 
-  if (!form || showFormLink) {
+  if (showFormLink) {
     return cloneElement(children, {
       href: "#contacts",
-      ref: formLinkRef ?? null,
+      ref: null,
       onClick: onFormLinkClick,
     });
   }

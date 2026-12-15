@@ -5,4 +5,4 @@ import { CallbackForm } from "./CallbackForm";
 const form = await getCallbackFormProps(Astro.locals);
 ---
 
-{form && <CallbackForm client:visible={{ rootMargin: "200px" }} {...form} />}
+<CallbackForm client:visible={{ rootMargin: "200px" }} {...form} />

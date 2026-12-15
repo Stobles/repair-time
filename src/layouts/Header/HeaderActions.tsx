@@ -31,7 +31,6 @@ function HeaderActions({
   const firstLink = useRef<HTMLAnchorElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const desktopCallbackTrigger = useRef<HTMLButtonElement>(null);
-  const desktopContactLink = useRef<HTMLAnchorElement>(null);
   const sectionLinkTarget = useRef<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const contact = { phone, phoneHref, telegramUrl };
@@ -83,9 +82,7 @@ function HeaderActions({
           }
 
           const trigger = menuTrigger.current;
-          const focusTarget = trigger?.getClientRects().length
-            ? trigger
-            : desktopCallbackTrigger.current ?? desktopContactLink.current;
+          const focusTarget = trigger?.getClientRects().length ? trigger : desktopCallbackTrigger.current;
           focusTarget?.focus({ preventScroll: true });
         }}
       >
@@ -163,14 +160,14 @@ function HeaderActions({
 
   return (
     <>
-      <CallbackDialog contact={contact} form={form} formLinkRef={desktopContactLink}>
+      <CallbackDialog contact={contact} form={form}>
         <Button
           ref={desktopCallbackTrigger}
           size="small"
           leftIcon="calculator"
           className="hidden l:inline-flex l:max-xl:min-h-9 l:max-xl:rounded-md l:max-xl:px-[14px] l:max-xl:text-button-medium l:max-xl:leading-4"
         >
-          {form ? "ОБРАТНЫЙ ЗВОНОК" : "КОНТАКТЫ"}
+          ОБРАТНЫЙ ЗВОНОК
         </Button>
       </CallbackDialog>
       {menu}

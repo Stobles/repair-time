@@ -15,14 +15,12 @@ async function loadCallbackFormProps(locals: App.Locals): Promise<CallbackFormPr
   return {
     propertyTypes,
     submitUrl: `${baseHref}api/callback-requests`,
-    available: Boolean(env.DIRECTUS_URL),
+    available: callbackRequestsEnabled && Boolean(env.DIRECTUS_URL),
     privacy: { operator: privacyOperator, rootHref: `${baseHref}privacy/` },
   };
 }
 
 export function getCallbackFormProps(locals: App.Locals) {
-  if (!callbackRequestsEnabled) return;
-
   const form = forms.get(locals) ?? loadCallbackFormProps(locals);
   forms.set(locals, form);
   return form;
