@@ -1,6 +1,6 @@
 ---
 import { Mail, MapPin, MessageSquareText, Phone, SendHorizontal } from "lucide-astro";
-import { CallbackForm } from "@/features/contacts/server";
+import { CallbackForm, callbackRequestsEnabled } from "@/features/contacts/server";
 import Container from "@/shared/components/Container.astro";
 import { Button } from "@/shared/ui/Button";
 
@@ -30,7 +30,10 @@ const messengerClass = "gap-8px px-ui-inset sm:max-l:h-[38px] sm:max-l:flex-1 sm
   aria-labelledby={titleId}
   class="bg-background-inverse py-5 text-text-inverse sm:max-l:py-24px l:py-20"
 >
-  <Container class="grid gap-16px sm:max-l:gap-24px l:min-h-[652.5px] l:grid-cols-12 l:gap-x-48px l:gap-y-40px">
+  <Container class:list={[
+    "grid gap-16px sm:max-l:gap-24px l:grid-cols-12 l:gap-x-48px l:gap-y-40px",
+    callbackRequestsEnabled && "l:min-h-[652.5px]",
+  ]}>
     <header class="grid gap-8px sm:max-l:gap-4px l:col-span-5 l:col-start-1 l:row-start-1 l:self-end l:gap-12px">
       <p class="hidden items-center gap-8px text-tablet-title-extra-small text-text-accent sm:flex l:text-desktop-title-extra-small">
         <span class="size-8px shrink-0 rounded-full bg-background-accent" aria-hidden="true"></span>
@@ -48,19 +51,24 @@ const messengerClass = "gap-8px px-ui-inset sm:max-l:h-[38px] sm:max-l:flex-1 sm
       </p>
     </header>
 
-    <div class="grid min-w-0 rounded-xl border border-border-default bg-background-base p-16px sm:max-l:gap-16px sm:max-l:p-5 sm:max-l:shadow-lg l:col-span-7 l:col-start-6 l:row-span-2 l:row-start-1 l:self-center l:gap-24px l:border-transparent l:p-40px l:shadow-ui-dialog">
-      <header class="hidden gap-4px sm:grid l:gap-8px">
-        <h3 class="text-tablet-h4 text-text-primary l:text-desktop-h3">
-          Вызовите главного инженера на бесплатный замер и расчет сметы
-        </h3>
-        <p class="text-tablet-body-regular text-text-tertiary l:text-desktop-body-medium">
-          {estimateDescription} <span class="l:hidden">3%.</span><span class="hidden l:inline">1%.</span>
-        </p>
-      </header>
-      <CallbackForm />
-    </div>
+    {callbackRequestsEnabled && (
+      <div class="grid min-w-0 rounded-xl border border-border-default bg-background-base p-16px sm:max-l:gap-16px sm:max-l:p-5 sm:max-l:shadow-lg l:col-span-7 l:col-start-6 l:row-span-2 l:row-start-1 l:self-center l:gap-24px l:border-transparent l:p-40px l:shadow-ui-dialog">
+        <header class="hidden gap-4px sm:grid l:gap-8px">
+          <h3 class="text-tablet-h4 text-text-primary l:text-desktop-h3">
+            Вызовите главного инженера на бесплатный замер и расчет сметы
+          </h3>
+          <p class="text-tablet-body-regular text-text-tertiary l:text-desktop-body-medium">
+            {estimateDescription} <span class="l:hidden">3%.</span><span class="hidden l:inline">1%.</span>
+          </p>
+        </header>
+        <CallbackForm />
+      </div>
+    )}
 
-    <address class="grid min-w-0 grid-cols-[auto_1fr] items-center gap-x-8px gap-y-ui-inset pt-16px not-italic sm:grid-cols-1 sm:max-l:gap-12px sm:max-l:rounded-xl sm:max-l:border sm:max-l:border-text-secondary sm:max-l:p-16px l:col-span-5 l:col-start-1 l:row-start-2 l:self-start l:gap-16px l:pt-0">
+    <address class:list={[
+      "grid min-w-0 grid-cols-[auto_1fr] items-center gap-x-8px gap-y-ui-inset pt-16px not-italic sm:grid-cols-1 sm:max-l:gap-12px sm:max-l:rounded-xl sm:max-l:border sm:max-l:border-text-secondary sm:max-l:p-16px l:self-start l:gap-16px l:pt-0",
+      callbackRequestsEnabled ? "l:col-span-5 l:col-start-1 l:row-start-2" : "l:col-span-6 l:col-start-7 l:row-start-1",
+    ]}>
       <div class="col-span-full flex items-center gap-8px sm:items-start sm:max-l:gap-ui-inset l:gap-16px">
         <span class={contactIconClass}>
           <MapPin class="size-4 sm:max-l:mt-0.5 l:size-5" aria-hidden="true" />

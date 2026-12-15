@@ -13,7 +13,7 @@ export interface CallbackDialogData {
     phoneHref: string;
     telegramUrl: string;
   };
-  form: CallbackFormProps;
+  form: CallbackFormProps | undefined;
 }
 
 export type CallbackResult =

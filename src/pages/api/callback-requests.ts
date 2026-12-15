@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { callbackFormSchema, createCallbackRequest, type CallbackResult } from "@/features/contacts/server";
+import { callbackFormSchema, callbackRequestsEnabled, createCallbackRequest, type CallbackResult } from "@/features/contacts/server";
 
 export const prerender = false;
 
@@ -40,6 +40,10 @@ export const POST: APIRoute = async ({ request }) => {
       status,
       headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
     });
+  }
+
+  if (!callbackRequestsEnabled) {
+    return respond({ ok: false, code: "unavailable" }, 503, "Форма обратной связи временно отключена.");
   }
 
   const invalid = { ok: false, code: "invalid" } as const;
